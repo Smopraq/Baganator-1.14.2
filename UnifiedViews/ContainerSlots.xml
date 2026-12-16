@@ -1,0 +1,47 @@
+<Ui>
+  <!-- 1.14.2 port: no ItemButton intrinsic and no GuildBankItemButtonTemplate on this
+       client; the Retail and guild templates below are unused on 1.14.2 but must still parse -->
+  <Button name="BaganatorRetailBagSlotButtonTemplate" virtual="true" mixin="BaganatorRetailBagSlotButtonMixin">
+    <Size x="37" y="37"/>
+    <Scripts>
+      <OnClick method="OnClick"/>
+      <OnEnter method="OnEnter"/>
+      <OnLeave method="OnLeave"/>
+      <OnDragStart method="OnDragStart"/>
+      <OnReceiveDrag method="OnReceiveDrag"/>
+    </Scripts>
+  </Button>
+
+  <Button name="BaganatorClassicBagSlotButtonTemplate" virtual="true" mixin="BaganatorClassicBagSlotButtonMixin" inherits="ItemButtonTemplate">
+    <Size x="37" y="37"/>
+    <Scripts>
+      <OnClick method="OnClick"/>
+      <OnEnter method="OnEnter"/>
+      <OnLeave method="OnLeave"/>
+      <OnDragStart method="OnDragStart"/>
+      <OnReceiveDrag method="OnReceiveDrag"/>
+    </Scripts>
+  </Button>
+
+  <Button name="BaganatorRetailBankButtonTemplate" virtual="true" mixin="BaganatorRetailBankButtonMixin">
+    <Size x="37" y="37"/>
+    <Scripts>
+      <OnClick method="OnClick"/>
+      <OnEnter method="OnEnter"/>
+      <OnLeave method="OnLeave"/>
+      <OnDragStart method="OnDragStart"/>
+      <OnReceiveDrag method="OnReceiveDrag"/>
+    </Scripts>
+  </Button>
+
+  <Button name="BaganatorClassicBankButtonTemplate" virtual="true" mixin="BaganatorClassicBankButtonMixin" inherits="ItemButtonTemplate">
+    <Size x="37" y="37"/>
+    <Scripts>
+      <OnClick method="OnClick"/>
+      <OnEnter method="OnEnter"/>
+      <OnLeave method="OnLeave"/>
+      <OnDragStart method="OnDragStart"/>
+      <OnReceiveDrag method="OnReceiveDrag"/>
+    </Scripts>
+  </Button>
+</Ui>

@@ -1,0 +1,81 @@
+<Ui>
+  <!-- 1.14.2 port, round 7: flat switch row (label on the left, switch on the
+       right); textures are made in BaganatorCheckBoxMixin:OnLoad -->
+  <Frame name="BaganatorCheckBoxTemplate" virtual="true" enableMouse="true" mixin="BaganatorCheckBoxMixin">
+    <Size y="24"/>
+    <Frames>
+      <CheckButton parentKey="CheckBox">
+        <Size x="30" y="14"/>
+        <Anchors>
+          <Anchor point="RIGHT" x="-12" y="0"/>
+        </Anchors>
+      </CheckButton>
+    </Frames>
+    <Scripts>
+      <OnLoad method="OnLoad"/>
+      <OnEnter method="OnEnter"/>
+      <OnLeave method="OnLeave"/>
+      <OnMouseUp method="OnMouseUp"/>
+    </Scripts>
+  </Frame>
+
+  <!-- 1.14.2 port, round 7: flat slider (label left, value right, thin track);
+       Slider attributes as in HorizontalSliderTemplate
+       (interface\SharedXML\SharedUIPanelTemplates.xml:1016-1025) -->
+  <Frame name="BaganatorSliderTemplate" virtual="true" mixin="BaganatorSliderMixin">
+    <Size y="38"/>
+    <Frames>
+      <Slider parentKey="Slider" orientation="HORIZONTAL" enableMouse="true">
+        <Size y="12"/>
+        <Anchors>
+          <Anchor point="BOTTOMLEFT" x="12" y="6"/>
+          <Anchor point="BOTTOMRIGHT" x="-12" y="6"/>
+        </Anchors>
+        <HitRectInsets>
+          <AbsInset left="0" right="0" top="-6" bottom="-6"/>
+        </HitRectInsets>
+        <ThumbTexture parentKey="Thumb">
+          <Size x="12" y="12"/>
+        </ThumbTexture>
+      </Slider>
+    </Frames>
+    <Scripts>
+      <OnLoad method="OnLoad"/>
+      <OnMouseWheel method="OnMouseWheel"/>
+    </Scripts>
+  </Frame>
+
+  <Frame name="BaganatorDropDownTemplate" virtual="true" mixin="BaganatorDropDownMixin">
+    <Size y="32"/>
+    <!-- 1.14.2 port: the SelectionPopout templates are not on this client; the
+         dropdown is built on UIDropDownMenuTemplate in BaganatorDropDownMixin:Init -->
+  </Frame>
+
+  <!-- 1.14.2 port: SettingsCategoryListHeaderTemplate is not on this client -->
+  <Frame name="BaganatorHeaderTemplate" virtual="true" mixin="BaganatorHeaderMixin">
+    <Size y="40"/>
+    <Layers>
+      <Layer level="OVERLAY">
+        <FontString parentKey="Label" inherits="GameFontHighlightLarge" justifyH="CENTER">
+          <Anchors>
+            <Anchor point="LEFT" x="20" y="-1"/>
+            <Anchor point="RIGHT" x="-20" y="-1"/>
+          </Anchors>
+        </FontString>
+      </Layer>
+    </Layers>
+    <Anchors>
+      <Anchor point="RIGHT" x="-30"/>
+      <Anchor point="LEFT" x="30"/>
+    </Anchors>
+  </Frame>
+
+  <!-- 1.14.2 port, round 7: the options are the content of the Interface
+       Options panel Baganator (CustomiseDialog\Initialize.lua), not a window -->
+  <Frame name="BaganatorCustomiseDialogTemplate" hidden="true" virtual="true" mixin="BaganatorCustomiseDialogMixin">
+    <Scripts>
+      <OnLoad method="OnLoad"/>
+      <OnShow method="OnShow"/>
+    </Scripts>
+  </Frame>
+</Ui>

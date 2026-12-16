@@ -1,0 +1,121 @@
+## Interface: 11402
+## Title: Baganator
+## Notes: Bags, bank and item search for the 1.14.2 client (JimsProxy). Syndicator built in.
+## Version: 241-1.14.2
+## Author: plusmouse (1.14.2 port: Smopraq)
+## OptionalDeps: Masque
+## SavedVariables: BAGANATOR_CONFIG, BAGANATOR_DATA, SYNDICATOR_CONFIG, SYNDICATOR_DATA, SYNDICATOR_SUMMARIES
+## IconTexture: Interface\AddOns\Baganator\Assets\logo.tga
+
+# 1.14.2 port: fills in APIs the 1.14.2 client lacks; must load first
+Compatibility\Era1142.lua
+
+# Syndicator 21 (inventory tracking and search), built in
+
+Syndicator\Locales.lua
+
+Syndicator\Libs\LibBattlePetTooltipLine\LibStub\LibStub.lua
+Syndicator\Libs\LibBattlePetTooltipLine\LibBattlePetTooltipLine.xml
+
+Syndicator\Core\Objects.lua
+Syndicator\Core\Locales.lua
+Syndicator\Core\Constants.lua
+Syndicator\Core\Config.lua
+Syndicator\Core\Utilities.lua
+Syndicator\Core\SlashCmd.lua
+Syndicator\Core\Main.lua
+
+Syndicator\Options\Initialize.lua
+
+Syndicator\Tracking\Utilities.lua
+Syndicator\Tracking\BagCache.lua
+Syndicator\Tracking\MailCache.lua
+Syndicator\Tracking\EquippedCache.lua
+Syndicator\Tracking\CurrencyCache.lua
+Syndicator\Tracking\AuctionCacheClassic.lua
+Syndicator\Tracking\ItemSummaries.lua
+Syndicator\Tracking\Tooltips.lua
+Syndicator\Tracking\CurrencyTooltipData.lua
+Syndicator\Tracking\Main.lua
+
+Syndicator\Search\Initialize.lua
+Syndicator\Search\BaseInfo.lua
+Syndicator\Search\CheckItem.lua
+Syndicator\Search\GetGroupingKey.lua
+Syndicator\Search\OfflineList.lua
+Syndicator\Search\OfflineList.xml
+Syndicator\Search\MegaSearch.lua
+Syndicator\Search\Utilities.lua
+
+Syndicator\API\Main.lua
+
+# Baganator 241
+
+Locales.lua
+
+Core\Objects.lua
+Core\Locales.lua
+Core\Constants.lua
+Core\Config.lua
+Core\Utilities.lua
+Core\SlashCmd.lua
+Core\Main.lua
+
+Sorting\BagUsageChecks.lua
+Sorting\ItemFields.lua
+Sorting\Order.lua
+Sorting\OrderBags.lua
+Sorting\CombineStacks.lua
+Sorting\ModeCheck.lua
+
+Transfers\Utilities.lua
+Transfers\FromBagsToBags.lua
+Transfers\FromGuildToBags.lua
+Transfers\FromBagsToGuild.lua
+Transfers\AddToMail.lua
+Transfers\VendorItems.lua
+Transfers\AddToTrade.lua
+
+UnifiedViews\Utilities.lua
+UnifiedViews\Search.lua
+UnifiedViews\ItemButton.lua
+UnifiedViews\ItemButton.xml
+UnifiedViews\ItemButtonDataEvents.lua
+UnifiedViews\Pools.lua
+UnifiedViews\ContainerSlots.lua
+UnifiedViews\ContainerSlots.xml
+UnifiedViews\Components.xml
+UnifiedViews\Layouts.lua
+UnifiedViews\Layouts.xml
+UnifiedViews\EquipmentSetInfo.lua
+UnifiedViews\BankView.lua
+UnifiedViews\BankView.xml
+UnifiedViews\GuildView.lua
+UnifiedViews\GuildView.xml
+UnifiedViews\MoneyDisplay.lua
+UnifiedViews\CharacterSelect.lua
+UnifiedViews\CharacterSelect.xml
+UnifiedViews\BagTransfers.lua
+UnifiedViews\CollapsingBagSections.lua
+UnifiedViews\BackpackView.lua
+UnifiedViews\BackpackView.xml
+UnifiedViews\OpenClose.lua
+UnifiedViews\Main.lua
+
+CustomiseDialog\Components.lua
+CustomiseDialog\Components.xml
+CustomiseDialog\CornersComponents.lua
+CustomiseDialog\Corners.lua
+CustomiseDialog\Corners.xml
+CustomiseDialog\Main.lua
+CustomiseDialog\Main.xml
+CustomiseDialog\Initialize.lua
+
+API\Main.lua
+API\Junk.lua
+API\ItemButton.lua
+API\EquipmentSets.lua
+API\Sorting.lua
+API\GuildBankSorting.lua
+
+Compatibility\VanillaEngraving.lua
