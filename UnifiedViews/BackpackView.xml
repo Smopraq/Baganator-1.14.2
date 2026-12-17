@@ -76,6 +76,7 @@
           <Anchor point="RIGHT" x="-45" y="0"/>
         </Anchors>
       </EditBox>
+      <Button parentKey="SavedSearchesButton" inherits="BaganatorSavedSearchesButtonTemplate"/>
       <Button parentKey="GlobalSearchButton" inherits="BaganatorMegaSearchButtonTemplate">
         <Anchors>
           <Anchor point="RIGHT" x="-13" y="0"/>
@@ -90,6 +91,7 @@
 
       <Frame parentKey="BagLive" inherits="BaganatorLiveBagLayoutTemplate"/>
       <Frame parentKey="BagCached" inherits="BaganatorCachedBagLayoutTemplate"/>
+      <Frame parentKey="CategoryContainer" mixin="BaganatorCategoryViewsContainerMixin"/>
       <!-- 1.14.2 port: FontStrings take no mouse input in 1.14.2 (UI.xsd FontStringType
            has no enableMouse), so the money and currency labels are Frames holding a
            Text FontString; BaganatorEra1142TextFrameMixin (Compatibility\Era1142.lua)

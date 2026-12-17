@@ -16,6 +16,41 @@ SYNDICATOR_LOCALES = Locales
 
 local L = Locales.enUS
 
+-- 1.14.2 port: more keywords
+L["KEYWORD_RING"] = "ring"
+L["KEYWORD_USABLE"] = "usable"
+L["KEYWORD_READ"] = "read"
+L["KEYWORD_QUEST"] = "quest"
+L["KEYWORD_CONJURED"] = "conjured"
+L["KEYWORD_FISH"] = "fish"
+L["KEYWORD_MISCELLANEOUS_ARMOR"] = "miscellaneous armor"
+L["KEYWORD_MISCELLANEOUS_WEAPON"] = "miscellaneous weapon"
+
+-- 1.14.2 port: #locked search
+L["KEYWORD_LOCKED"] = "locked"
+
+-- 1.14.2 port: keywords from Syndicator 295 used by the categories
+L["KEYWORD_SPELL_REAGENT"] = "spell reagent"
+L["KEYWORD_EQUIPMENT_SET"] = "equipment set"
+L["KEYWORD_KEY"] = "key"
+L["KEYWORD_SUBCLASS_POTION"] = "potion"
+L["KEYWORD_SUBCLASS_ELIXIR"] = "elixir"
+L["KEYWORD_SUBCLASS_FLASK"] = "flask"
+L["KEYWORD_SUBCLASS_SCROLL"] = "scroll"
+L["KEYWORD_SUBCLASS_FOOD_AND_DRINK"] = "food & drink"
+L["KEYWORD_SUBCLASS_ITEM_ENHANCEMENT"] = "item enhancement"
+L["KEYWORD_SUBCLASS_BANDAGES"] = "bandages"
+L["KEYWORD_SUBCLASS_PARTS"] = "parts"
+L["KEYWORD_SUBCLASS_EXPLOSIVES"] = "explosives"
+L["KEYWORD_SUBCLASS_DEVICES"] = "devices"
+L["KEYWORD_SUBCLASS_CLOTH"] = "cloth"
+L["KEYWORD_SUBCLASS_LEATHER"] = "leather"
+L["KEYWORD_SUBCLASS_METAL_AND_STONE"] = "metal & stone"
+L["KEYWORD_SUBCLASS_MEAT"] = "meat"
+L["KEYWORD_SUBCLASS_HERB"] = "herb"
+L["KEYWORD_SUBCLASS_ELEMENTAL"] = "elemental"
+L["KEYWORD_SUBCLASS_ENCHANTING"] = "enchanting"
+
 L["SYNDICATOR"] = "Syndicator"
 
 L["VERSION_COLON_X"] = "Version: %s"
@@ -110,6 +145,41 @@ L["AUCTIONS_LOWER"] = "auctions"
 L["GUILD_LOWER"] = "guild"
 
 local L = Locales.frFR
+
+-- 1.14.2 port: more keywords
+L["KEYWORD_RING"] = "anneau"
+L["KEYWORD_USABLE"] = "utilisable"
+L["KEYWORD_READ"] = "lire"
+L["KEYWORD_QUEST"] = "quest"
+L["KEYWORD_CONJURED"] = "invoqué"
+L["KEYWORD_FISH"] = "poisson"
+L["KEYWORD_MISCELLANEOUS_ARMOR"] = "armure diverse"
+L["KEYWORD_MISCELLANEOUS_WEAPON"] = "arme diverse"
+
+-- 1.14.2 port: #locked search
+L["KEYWORD_LOCKED"] = "verrouillé"
+
+-- 1.14.2 port: keywords from Syndicator 295 used by the categories
+L["KEYWORD_SPELL_REAGENT"] = "spell reagent"
+L["KEYWORD_EQUIPMENT_SET"] = "set d'armure"
+L["KEYWORD_KEY"] = "clé"
+L["KEYWORD_SUBCLASS_POTION"] = "potion"
+L["KEYWORD_SUBCLASS_ELIXIR"] = "elixir"
+L["KEYWORD_SUBCLASS_FLASK"] = "flacon"
+L["KEYWORD_SUBCLASS_SCROLL"] = "parchemin"
+L["KEYWORD_SUBCLASS_FOOD_AND_DRINK"] = "nourriture et boisson"
+L["KEYWORD_SUBCLASS_ITEM_ENHANCEMENT"] = "amélioration d'objet"
+L["KEYWORD_SUBCLASS_BANDAGES"] = "bandages"
+L["KEYWORD_SUBCLASS_PARTS"] = "parties"
+L["KEYWORD_SUBCLASS_EXPLOSIVES"] = "explosifs"
+L["KEYWORD_SUBCLASS_DEVICES"] = "dispositifs"
+L["KEYWORD_SUBCLASS_CLOTH"] = "tissu"
+L["KEYWORD_SUBCLASS_LEATHER"] = "cuir"
+L["KEYWORD_SUBCLASS_METAL_AND_STONE"] = "métal et pierre"
+L["KEYWORD_SUBCLASS_MEAT"] = "viande"
+L["KEYWORD_SUBCLASS_HERB"] = "herbe"
+L["KEYWORD_SUBCLASS_ELEMENTAL"] = "élémentaire"
+L["KEYWORD_SUBCLASS_ENCHANTING"] = "enchantement"
 L["ALL_CHARACTERS_COLON"] = "Tous les personnages :"
 L["AUCTIONS_LOWER"] = "enchères "
 L["AUCTIONS_X"] = "Enchères : %s"
@@ -199,6 +269,41 @@ L["X_CHARACTERS_SHOWN"] = "%s Personnages affichés"
 
 
 local L = Locales.deDE
+
+-- 1.14.2 port: more keywords
+L["KEYWORD_RING"] = "ring"
+L["KEYWORD_USABLE"] = "benutzbar"
+L["KEYWORD_READ"] = "lesen"
+L["KEYWORD_QUEST"] = "quest"
+L["KEYWORD_CONJURED"] = "conjured"
+L["KEYWORD_FISH"] = "Fisch"
+L["KEYWORD_MISCELLANEOUS_ARMOR"] = "miscellaneous armor"
+L["KEYWORD_MISCELLANEOUS_WEAPON"] = "miscellaneous weapon"
+
+-- 1.14.2 port: #locked search
+L["KEYWORD_LOCKED"] = "locked"
+
+-- 1.14.2 port: keywords from Syndicator 295 used by the categories
+L["KEYWORD_SPELL_REAGENT"] = "spell reagent"
+L["KEYWORD_EQUIPMENT_SET"] = "ausrüstungs-set"
+L["KEYWORD_KEY"] = "Schlüssel"
+L["KEYWORD_SUBCLASS_POTION"] = "potion"
+L["KEYWORD_SUBCLASS_ELIXIR"] = "elixir"
+L["KEYWORD_SUBCLASS_FLASK"] = "flask"
+L["KEYWORD_SUBCLASS_SCROLL"] = "scroll"
+L["KEYWORD_SUBCLASS_FOOD_AND_DRINK"] = "food & drink"
+L["KEYWORD_SUBCLASS_ITEM_ENHANCEMENT"] = "item enhancement"
+L["KEYWORD_SUBCLASS_BANDAGES"] = "bandages"
+L["KEYWORD_SUBCLASS_PARTS"] = "parts"
+L["KEYWORD_SUBCLASS_EXPLOSIVES"] = "explosives"
+L["KEYWORD_SUBCLASS_DEVICES"] = "devices"
+L["KEYWORD_SUBCLASS_CLOTH"] = "cloth"
+L["KEYWORD_SUBCLASS_LEATHER"] = "leather"
+L["KEYWORD_SUBCLASS_METAL_AND_STONE"] = "metal & stone"
+L["KEYWORD_SUBCLASS_MEAT"] = "meat"
+L["KEYWORD_SUBCLASS_HERB"] = "herb"
+L["KEYWORD_SUBCLASS_ELEMENTAL"] = "elemental"
+L["KEYWORD_SUBCLASS_ENCHANTING"] = "enchanting"
 --[[Translation missing --]]
 L["ALL_CHARACTERS_COLON"] = "All Characters:"
 --[[Translation missing --]]
@@ -374,6 +479,41 @@ L["X_CHARACTERS_SHOWN"] = "%s Characters Shown"
 
 
 local L = Locales.ruRU
+
+-- 1.14.2 port: more keywords
+L["KEYWORD_RING"] = "кольцо"
+L["KEYWORD_USABLE"] = "пригодное"
+L["KEYWORD_READ"] = "прочитать"
+L["KEYWORD_QUEST"] = "quest"
+L["KEYWORD_CONJURED"] = "сотворенный"
+L["KEYWORD_FISH"] = "рыба"
+L["KEYWORD_MISCELLANEOUS_ARMOR"] = "различная броня"
+L["KEYWORD_MISCELLANEOUS_WEAPON"] = "различное оружие"
+
+-- 1.14.2 port: #locked search
+L["KEYWORD_LOCKED"] = "заперто"
+
+-- 1.14.2 port: keywords from Syndicator 295 used by the categories
+L["KEYWORD_SPELL_REAGENT"] = "spell reagent"
+L["KEYWORD_EQUIPMENT_SET"] = "комплект"
+L["KEYWORD_KEY"] = "ключ"
+L["KEYWORD_SUBCLASS_POTION"] = "зелье"
+L["KEYWORD_SUBCLASS_ELIXIR"] = "эликсир"
+L["KEYWORD_SUBCLASS_FLASK"] = "настой"
+L["KEYWORD_SUBCLASS_SCROLL"] = "свиток"
+L["KEYWORD_SUBCLASS_FOOD_AND_DRINK"] = "еда и питье"
+L["KEYWORD_SUBCLASS_ITEM_ENHANCEMENT"] = "улучшение предмета"
+L["KEYWORD_SUBCLASS_BANDAGES"] = "бинты"
+L["KEYWORD_SUBCLASS_PARTS"] = "части"
+L["KEYWORD_SUBCLASS_EXPLOSIVES"] = "взрывчатое"
+L["KEYWORD_SUBCLASS_DEVICES"] = "устройства"
+L["KEYWORD_SUBCLASS_CLOTH"] = "ткань"
+L["KEYWORD_SUBCLASS_LEATHER"] = "кожа"
+L["KEYWORD_SUBCLASS_METAL_AND_STONE"] = "металл и камень"
+L["KEYWORD_SUBCLASS_MEAT"] = "мясо"
+L["KEYWORD_SUBCLASS_HERB"] = "трава"
+L["KEYWORD_SUBCLASS_ELEMENTAL"] = "стихии"
+L["KEYWORD_SUBCLASS_ENCHANTING"] = "наложение чар"
 --[[Translation missing --]]
 L["ALL_CHARACTERS_COLON"] = "All Characters:"
 --[[Translation missing --]]
@@ -549,6 +689,41 @@ L["X_CHARACTERS_SHOWN"] = "%s Characters Shown"
 
 
 local L = Locales.esES
+
+-- 1.14.2 port: more keywords
+L["KEYWORD_RING"] = "anillo"
+L["KEYWORD_USABLE"] = "usable"
+L["KEYWORD_READ"] = "lectura"
+L["KEYWORD_QUEST"] = "quest"
+L["KEYWORD_CONJURED"] = "conjurado"
+L["KEYWORD_FISH"] = "pescado"
+L["KEYWORD_MISCELLANEOUS_ARMOR"] = "armadura miscelánea"
+L["KEYWORD_MISCELLANEOUS_WEAPON"] = "arma miscelánea"
+
+-- 1.14.2 port: #locked search
+L["KEYWORD_LOCKED"] = "bloqueado"
+
+-- 1.14.2 port: keywords from Syndicator 295 used by the categories
+L["KEYWORD_SPELL_REAGENT"] = "spell reagent"
+L["KEYWORD_EQUIPMENT_SET"] = "conjunto de equipamiento"
+L["KEYWORD_KEY"] = "llave"
+L["KEYWORD_SUBCLASS_POTION"] = "poción"
+L["KEYWORD_SUBCLASS_ELIXIR"] = "elixir"
+L["KEYWORD_SUBCLASS_FLASK"] = "frasco"
+L["KEYWORD_SUBCLASS_SCROLL"] = "pergamino"
+L["KEYWORD_SUBCLASS_FOOD_AND_DRINK"] = "comida y bebida"
+L["KEYWORD_SUBCLASS_ITEM_ENHANCEMENT"] = "mejora de objeto"
+L["KEYWORD_SUBCLASS_BANDAGES"] = "vendajes"
+L["KEYWORD_SUBCLASS_PARTS"] = "piezas"
+L["KEYWORD_SUBCLASS_EXPLOSIVES"] = "explosivos"
+L["KEYWORD_SUBCLASS_DEVICES"] = "dispositivos"
+L["KEYWORD_SUBCLASS_CLOTH"] = "tela"
+L["KEYWORD_SUBCLASS_LEATHER"] = "cuero"
+L["KEYWORD_SUBCLASS_METAL_AND_STONE"] = "metal y piedra"
+L["KEYWORD_SUBCLASS_MEAT"] = "carne"
+L["KEYWORD_SUBCLASS_HERB"] = "hierba"
+L["KEYWORD_SUBCLASS_ELEMENTAL"] = "elemental"
+L["KEYWORD_SUBCLASS_ENCHANTING"] = "encantamiento"
 --[[Translation missing --]]
 L["ALL_CHARACTERS_COLON"] = "All Characters:"
 --[[Translation missing --]]
@@ -724,6 +899,41 @@ L["X_CHARACTERS_SHOWN"] = "%s Characters Shown"
 
 
 local L = Locales.esMX
+
+-- 1.14.2 port: more keywords
+L["KEYWORD_RING"] = "anillo"
+L["KEYWORD_USABLE"] = "usable"
+L["KEYWORD_READ"] = "lectura"
+L["KEYWORD_QUEST"] = "quest"
+L["KEYWORD_CONJURED"] = "conjurado"
+L["KEYWORD_FISH"] = "pescado"
+L["KEYWORD_MISCELLANEOUS_ARMOR"] = "armadura miscelánea"
+L["KEYWORD_MISCELLANEOUS_WEAPON"] = "arma miscelánea"
+
+-- 1.14.2 port: #locked search
+L["KEYWORD_LOCKED"] = "bloqueado"
+
+-- 1.14.2 port: keywords from Syndicator 295 used by the categories
+L["KEYWORD_SPELL_REAGENT"] = "spell reagent"
+L["KEYWORD_EQUIPMENT_SET"] = "conjunto de equipamiento"
+L["KEYWORD_KEY"] = "llave"
+L["KEYWORD_SUBCLASS_POTION"] = "poción"
+L["KEYWORD_SUBCLASS_ELIXIR"] = "elixir"
+L["KEYWORD_SUBCLASS_FLASK"] = "frasco"
+L["KEYWORD_SUBCLASS_SCROLL"] = "pergamino"
+L["KEYWORD_SUBCLASS_FOOD_AND_DRINK"] = "comida y bebida"
+L["KEYWORD_SUBCLASS_ITEM_ENHANCEMENT"] = "mejora de objeto"
+L["KEYWORD_SUBCLASS_BANDAGES"] = "vendas"
+L["KEYWORD_SUBCLASS_PARTS"] = "piezas"
+L["KEYWORD_SUBCLASS_EXPLOSIVES"] = "explosivos"
+L["KEYWORD_SUBCLASS_DEVICES"] = "dispositivos"
+L["KEYWORD_SUBCLASS_CLOTH"] = "tela"
+L["KEYWORD_SUBCLASS_LEATHER"] = "cuero"
+L["KEYWORD_SUBCLASS_METAL_AND_STONE"] = "metal y piedra"
+L["KEYWORD_SUBCLASS_MEAT"] = "carne"
+L["KEYWORD_SUBCLASS_HERB"] = "hierba"
+L["KEYWORD_SUBCLASS_ELEMENTAL"] = "elemental"
+L["KEYWORD_SUBCLASS_ENCHANTING"] = "encantamiento"
 --[[Translation missing --]]
 L["ALL_CHARACTERS_COLON"] = "All Characters:"
 --[[Translation missing --]]
@@ -899,6 +1109,41 @@ L["X_CHARACTERS_SHOWN"] = "%s Characters Shown"
 
 
 local L = Locales.zhTW
+
+-- 1.14.2 port: more keywords
+L["KEYWORD_RING"] = "戒指"
+L["KEYWORD_USABLE"] = "可使用"
+L["KEYWORD_READ"] = "讀取"
+L["KEYWORD_QUEST"] = "任務"
+L["KEYWORD_CONJURED"] = "魔法製造"
+L["KEYWORD_FISH"] = "魚"
+L["KEYWORD_MISCELLANEOUS_ARMOR"] = "雜項護甲"
+L["KEYWORD_MISCELLANEOUS_WEAPON"] = "雜項武器"
+
+-- 1.14.2 port: #locked search
+L["KEYWORD_LOCKED"] = "已鎖"
+
+-- 1.14.2 port: keywords from Syndicator 295 used by the categories
+L["KEYWORD_SPELL_REAGENT"] = "施法材料"
+L["KEYWORD_EQUIPMENT_SET"] = "裝備設定"
+L["KEYWORD_KEY"] = "鑰匙"
+L["KEYWORD_SUBCLASS_POTION"] = "藥水"
+L["KEYWORD_SUBCLASS_ELIXIR"] = "藥劑"
+L["KEYWORD_SUBCLASS_FLASK"] = "精鍊"
+L["KEYWORD_SUBCLASS_SCROLL"] = "卷軸"
+L["KEYWORD_SUBCLASS_FOOD_AND_DRINK"] = "食物和飲料"
+L["KEYWORD_SUBCLASS_ITEM_ENHANCEMENT"] = "物品附魔"
+L["KEYWORD_SUBCLASS_BANDAGES"] = "繃帶"
+L["KEYWORD_SUBCLASS_PARTS"] = "零件"
+L["KEYWORD_SUBCLASS_EXPLOSIVES"] = "爆炸物"
+L["KEYWORD_SUBCLASS_DEVICES"] = "裝置"
+L["KEYWORD_SUBCLASS_CLOTH"] = "布料"
+L["KEYWORD_SUBCLASS_LEATHER"] = "皮革"
+L["KEYWORD_SUBCLASS_METAL_AND_STONE"] = "金屬與礦石"
+L["KEYWORD_SUBCLASS_MEAT"] = "肉類"
+L["KEYWORD_SUBCLASS_HERB"] = "草藥"
+L["KEYWORD_SUBCLASS_ELEMENTAL"] = "元素材料"
+L["KEYWORD_SUBCLASS_ENCHANTING"] = "附魔"
 L["ALL_CHARACTERS_COLON"] = "全部角色："
 L["AUCTIONS_LOWER"] = "拍賣"
 L["AUCTIONS_X"] = "拍賣：%s"
@@ -988,6 +1233,41 @@ L["X_CHARACTERS_SHOWN"] = "%s 角色顯示"
 
 
 local L = Locales.zhCN
+
+-- 1.14.2 port: more keywords
+L["KEYWORD_RING"] = "手指"
+L["KEYWORD_USABLE"] = "可使用"
+L["KEYWORD_READ"] = "读取"
+L["KEYWORD_QUEST"] = "任务"
+L["KEYWORD_CONJURED"] = "召唤"
+L["KEYWORD_FISH"] = "鱼"
+L["KEYWORD_MISCELLANEOUS_ARMOR"] = "杂项护甲"
+L["KEYWORD_MISCELLANEOUS_WEAPON"] = "杂项武器"
+
+-- 1.14.2 port: #locked search
+L["KEYWORD_LOCKED"] = "已锁"
+
+-- 1.14.2 port: keywords from Syndicator 295 used by the categories
+L["KEYWORD_SPELL_REAGENT"] = "施法材料"
+L["KEYWORD_EQUIPMENT_SET"] = "装备套装"
+L["KEYWORD_KEY"] = "钥匙"
+L["KEYWORD_SUBCLASS_POTION"] = "药水"
+L["KEYWORD_SUBCLASS_ELIXIR"] = "药剂"
+L["KEYWORD_SUBCLASS_FLASK"] = "合剂"
+L["KEYWORD_SUBCLASS_SCROLL"] = "卷轴"
+L["KEYWORD_SUBCLASS_FOOD_AND_DRINK"] = "食物与饮料"
+L["KEYWORD_SUBCLASS_ITEM_ENHANCEMENT"] = "物品强化"
+L["KEYWORD_SUBCLASS_BANDAGES"] = "绷带"
+L["KEYWORD_SUBCLASS_PARTS"] = "零件"
+L["KEYWORD_SUBCLASS_EXPLOSIVES"] = "爆炸物"
+L["KEYWORD_SUBCLASS_DEVICES"] = "装置"
+L["KEYWORD_SUBCLASS_CLOTH"] = "布料"
+L["KEYWORD_SUBCLASS_LEATHER"] = "皮革"
+L["KEYWORD_SUBCLASS_METAL_AND_STONE"] = "金属与矿石"
+L["KEYWORD_SUBCLASS_MEAT"] = "肉类"
+L["KEYWORD_SUBCLASS_HERB"] = "草药"
+L["KEYWORD_SUBCLASS_ELEMENTAL"] = "元素材料"
+L["KEYWORD_SUBCLASS_ENCHANTING"] = "附魔"
 L["ALL_CHARACTERS_COLON"] = "全部角色："
 L["AUCTIONS_LOWER"] = "拍卖"
 L["AUCTIONS_X"] = "拍卖： %s"
@@ -1077,6 +1357,41 @@ L["X_CHARACTERS_SHOWN"] = "显示角色 ：%s （注：仅限鼠标提示显示�
 
 
 local L = Locales.koKR
+
+-- 1.14.2 port: more keywords
+L["KEYWORD_RING"] = "반지"
+L["KEYWORD_USABLE"] = "사용 가능"
+L["KEYWORD_READ"] = "읽기"
+L["KEYWORD_QUEST"] = "퀘스트"
+L["KEYWORD_CONJURED"] = "창조된"
+L["KEYWORD_FISH"] = "물고기"
+L["KEYWORD_MISCELLANEOUS_ARMOR"] = "기타 방어구"
+L["KEYWORD_MISCELLANEOUS_WEAPON"] = "기타 무기"
+
+-- 1.14.2 port: #locked search
+L["KEYWORD_LOCKED"] = "잠김"
+
+-- 1.14.2 port: keywords from Syndicator 295 used by the categories
+L["KEYWORD_SPELL_REAGENT"] = "spell reagent"
+L["KEYWORD_EQUIPMENT_SET"] = "장비 세트"
+L["KEYWORD_KEY"] = "열쇠"
+L["KEYWORD_SUBCLASS_POTION"] = "물약"
+L["KEYWORD_SUBCLASS_ELIXIR"] = "비약"
+L["KEYWORD_SUBCLASS_FLASK"] = "영약"
+L["KEYWORD_SUBCLASS_SCROLL"] = "두루마리"
+L["KEYWORD_SUBCLASS_FOOD_AND_DRINK"] = "음식 및 음료"
+L["KEYWORD_SUBCLASS_ITEM_ENHANCEMENT"] = "아이템 강화"
+L["KEYWORD_SUBCLASS_BANDAGES"] = "붕대"
+L["KEYWORD_SUBCLASS_PARTS"] = "부품"
+L["KEYWORD_SUBCLASS_EXPLOSIVES"] = "폭발물"
+L["KEYWORD_SUBCLASS_DEVICES"] = "장치"
+L["KEYWORD_SUBCLASS_CLOTH"] = "천"
+L["KEYWORD_SUBCLASS_LEATHER"] = "가죽"
+L["KEYWORD_SUBCLASS_METAL_AND_STONE"] = "광석 & 주괴"
+L["KEYWORD_SUBCLASS_MEAT"] = "고기"
+L["KEYWORD_SUBCLASS_HERB"] = "약초"
+L["KEYWORD_SUBCLASS_ELEMENTAL"] = "원소"
+L["KEYWORD_SUBCLASS_ENCHANTING"] = "마법부여"
 L["ALL_CHARACTERS_COLON"] = "모든 캐릭터:"
 --[[Translation missing --]]
 L["AUCTIONS_LOWER"] = "auctions"
@@ -1207,6 +1522,41 @@ L["X_CHARACTERS_SHOWN"] = "%s 의 캐릭터 표시"
 
 
 local L = Locales.itIT
+
+-- 1.14.2 port: more keywords
+L["KEYWORD_RING"] = "ring"
+L["KEYWORD_USABLE"] = "usable"
+L["KEYWORD_READ"] = "read"
+L["KEYWORD_QUEST"] = "quest"
+L["KEYWORD_CONJURED"] = "conjured"
+L["KEYWORD_FISH"] = "fish"
+L["KEYWORD_MISCELLANEOUS_ARMOR"] = "miscellaneous armor"
+L["KEYWORD_MISCELLANEOUS_WEAPON"] = "miscellaneous weapon"
+
+-- 1.14.2 port: #locked search
+L["KEYWORD_LOCKED"] = "locked"
+
+-- 1.14.2 port: keywords from Syndicator 295 used by the categories
+L["KEYWORD_SPELL_REAGENT"] = "spell reagent"
+L["KEYWORD_EQUIPMENT_SET"] = "equipment set"
+L["KEYWORD_KEY"] = "key"
+L["KEYWORD_SUBCLASS_POTION"] = "potion"
+L["KEYWORD_SUBCLASS_ELIXIR"] = "elixir"
+L["KEYWORD_SUBCLASS_FLASK"] = "flask"
+L["KEYWORD_SUBCLASS_SCROLL"] = "scroll"
+L["KEYWORD_SUBCLASS_FOOD_AND_DRINK"] = "food & drink"
+L["KEYWORD_SUBCLASS_ITEM_ENHANCEMENT"] = "item enhancement"
+L["KEYWORD_SUBCLASS_BANDAGES"] = "bandages"
+L["KEYWORD_SUBCLASS_PARTS"] = "parts"
+L["KEYWORD_SUBCLASS_EXPLOSIVES"] = "explosives"
+L["KEYWORD_SUBCLASS_DEVICES"] = "devices"
+L["KEYWORD_SUBCLASS_CLOTH"] = "cloth"
+L["KEYWORD_SUBCLASS_LEATHER"] = "leather"
+L["KEYWORD_SUBCLASS_METAL_AND_STONE"] = "metal & stone"
+L["KEYWORD_SUBCLASS_MEAT"] = "meat"
+L["KEYWORD_SUBCLASS_HERB"] = "herb"
+L["KEYWORD_SUBCLASS_ELEMENTAL"] = "elemental"
+L["KEYWORD_SUBCLASS_ENCHANTING"] = "enchanting"
 --[[Translation missing --]]
 L["ALL_CHARACTERS_COLON"] = "All Characters:"
 --[[Translation missing --]]

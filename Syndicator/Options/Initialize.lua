@@ -67,7 +67,7 @@ local TOOLTIP_OPTIONS = {
 }
 
 -- 1.14.2 port, round 7: Syndicator has no Interface Options panel of its own;
--- its tooltip options are the Tooltips tab of the Baganator panel
+-- its tooltip options are on the Advanced tab of the Baganator panel
 -- (CustomiseDialog\Main.lua, SetupTooltips).
 function Syndicator.Options.Initialize()
   Syndicator.Options.TooltipOptions = TOOLTIP_OPTIONS

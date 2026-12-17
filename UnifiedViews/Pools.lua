@@ -29,6 +29,7 @@ function Baganator.UnifiedViews.GetCollapsingBagSectionsPool(self)
     button:SetPoint("CENTER")
     button.icon:SetSize(17, 17)
     button.icon:SetPoint("CENTER")
+    Baganator.Skins.AddButton(button)
     return {
       live = CreateFrame("Frame", nil, self, "BaganatorLiveBagLayoutTemplate"),
       cached = CreateFrame("Frame", nil, self, "BaganatorCachedBagLayoutTemplate"),
@@ -66,7 +67,9 @@ function Baganator.UnifiedViews.GetTabButtonPool(parent)
   else
     return CreateObjectPool(function(pool)
       classicCachedObjectCounter = classicCachedObjectCounter + 1
-      return CreateFrame("Button", "BGRUnifiedViewsTabButton" .. classicCachedObjectCounter, parent, "BaganatorClassicTabButtonTemplate")
+      local tab = CreateFrame("Button", "BGRUnifiedViewsTabButton" .. classicCachedObjectCounter, parent, "BaganatorClassicTabButtonTemplate")
+      Baganator.Skins.AddTab(tab)
+      return tab
     end, FramePool_HideAndClearAnchors)
   end
 end

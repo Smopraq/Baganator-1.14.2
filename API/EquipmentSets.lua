@@ -146,6 +146,15 @@ if not Baganator.Constants.IsRetail then
         end
       end
       return equipmentSetInfo[id]
+    end, function()
+      local names = {}
+      for name in pairs(ItemRackUser.Sets) do
+        if name:sub(1, 1) ~= "~" then
+          table.insert(names, name)
+        end
+      end
+      table.sort(names)
+      return names
     end)
   end)
 end

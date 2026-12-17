@@ -33,11 +33,6 @@ local WINDOW_OPTIONS = {
   },
   {
     type = "checkbox",
-    text = BAGANATOR_L_REMOVE_INVENTORY_BORDERS,
-    option = "no_frame_borders",
-  },
-  {
-    type = "checkbox",
     text = BAGANATOR_L_PLACE_BAG_ROW_WITH_MISSING_SLOTS_AT_THE_TOP,
     option = "bag_empty_space_at_top",
   },
@@ -45,16 +40,6 @@ local WINDOW_OPTIONS = {
     type = "checkbox",
     text = BAGANATOR_L_SHOW_CHARACTER_RACE_ICONS,
     option = "show_character_race_icons",
-  },
-  {
-    type = "slider",
-    min = 1,
-    max = 100,
-    lowText = "0%",
-    highText = "100%",
-    scale = 100,
-    valuePattern = BAGANATOR_L_X_TRANSPARENCY,
-    option = "view_alpha",
   },
   {
     type = "slider",
@@ -85,17 +70,12 @@ local WINDOW_OPTIONS = {
   },
   {
     type = "checkbox",
-    text = BAGANATOR_L_REDUCE_SPACING_BETWEEN_UI_COMPONENTS,
-    option = "reduce_spacing",
+    text = BAGANATOR_L_SEARCH_BOX,
+    option = "show_search_box",
   },
 }
 
 local ICON_OPTIONS = {
-  {
-    type = "checkbox",
-    text = BAGANATOR_L_CUSTOMISE_EMPTY_SLOTS,
-    option = "empty_slot_background",
-  },
   {
     type = "checkbox",
     text = BAGANATOR_L_HIDE_BOE_STATUS_ON_COMMON,
@@ -113,8 +93,23 @@ local ICON_OPTIONS = {
   },
   {
     type = "checkbox",
+    text = BAGANATOR_L_MARK_UNUSABLE_ITEMS_IN_RED,
+    option = "icon_mark_unusable",
+  },
+  {
+    type = "checkbox",
+    text = BAGANATOR_L_FADE_ITEMS_NOT_MATCHING_SITUATION,
+    option = "icon_context_fading",
+  },
+  {
+    type = "checkbox",
     text = BAGANATOR_L_ITEMS_FLASH_ON_ALT_CLICK,
     option = "icon_flash_similar_alt",
+  },
+  {
+    type = "checkbox",
+    text = BAGANATOR_L_NEW_ITEMS_FLASHING_ANIMATION,
+    option = "new_items_flashing",
   },
   {
     type = "slider",
@@ -291,11 +286,8 @@ end)
 -- (design L approved 2026-12-16 16:12). Options are grouped in cards; card
 -- titles that have no locale string yet are the English ones from that design.
 local CARD_TITLES = {
-  GENERAL = "General",
   SIZE = "Size",
   DISPLAY = "Display",
-  ICON_SIZE = "Icon size",
-  ICON_TEXT = "Icon text",
   OPEN_BAGS_WITH = "Open bags with",
   BEHAVIOUR = "Behaviour",
   IGNORE_SLOTS = "Ignore slots when sorting (character specific)",
@@ -325,13 +317,17 @@ local function OfType(options, optionType)
   return result
 end
 
-local function WithOption(options, name)
-  for _, option in ipairs(options) do
-    if option.option == name then
-      return {option}
+-- The options with the given names, in the order of the names
+local function WithOptions(options, ...)
+  local result = {}
+  for i = 1, select("#", ...) do
+    for _, option in ipairs(options) do
+      if option.option == select(i, ...) and IsShownOption(option) then
+        table.insert(result, option)
+      end
     end
   end
-  return {}
+  return result
 end
 
 -- A card: flat background, a thin edge on the left, a small title and the
@@ -434,6 +430,132 @@ local function GetWrapperFrame(parent)
   return frame
 end
 
+-- A card with a picture of every skin, a click on a picture selects the skin
+local PREVIEW_WIDTH, PREVIEW_HEIGHT = 108, 84
+local PREVIEW_COLUMNS, PREVIEW_GAP, PREVIEW_ROW_HEIGHT = 5, 8, 110
+local function GenerateSkinPicker(parent, title)
+  local card = GenerateCard(parent, title, {})
+  card.Buttons = {}
+
+  for index, skin in ipairs(Baganator.Skins.Available) do
+    local column = (index - 1) % PREVIEW_COLUMNS
+    local row = math.floor((index - 1) / PREVIEW_COLUMNS)
+
+    local button = CreateFrame("Button", nil, card)
+    button.skin = skin.key
+    button:SetSize(PREVIEW_WIDTH, PREVIEW_ROW_HEIGHT - PREVIEW_GAP)
+    button:SetPoint("TOPLEFT", 12 + column * (PREVIEW_WIDTH + PREVIEW_GAP), -26 - row * PREVIEW_ROW_HEIGHT)
+
+    button.Border = CD.ColorTexture(button, "BACKGROUND", Style.accent)
+    button.Border:SetPoint("TOPLEFT", -2, 2)
+    button.Border:SetSize(PREVIEW_WIDTH + 4, PREVIEW_HEIGHT + 4)
+
+    local function AddPicture(file, layer)
+      local picture = button:CreateTexture(nil, layer)
+      picture:SetTexture(file)
+      picture:SetTexCoord(0, 226 / 256, 0, 176 / 256)
+      picture:SetPoint("TOPLEFT")
+      picture:SetSize(PREVIEW_WIDTH, PREVIEW_HEIGHT)
+      return picture
+    end
+    button.Picture = AddPicture(skin.preview, "BORDER")
+    if skin.previewClass then
+      local classPicture = AddPicture(skin.previewClass, "ARTWORK")
+      classPicture:SetBlendMode("ADD")
+      classPicture:SetVertexColor(skin.classColor[1], skin.classColor[2], skin.classColor[3])
+    end
+
+    button.Label = button:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    button.Label:SetPoint("BOTTOM", 0, 1)
+    button.Label:SetText(skin.label)
+
+    function button:Update()
+      local isSelected = Baganator.Config.Get(Baganator.Config.Options.CURRENT_SKIN) == self.skin
+      self.Border:SetShown(isSelected or self.isHovered)
+      self.Border:SetAlpha(isSelected and 1 or 0.45)
+      local color = isSelected and Style.accent or self.isHovered and Style.text or Style.subtle
+      self.Label:SetTextColor(color[1], color[2], color[3])
+    end
+    button:SetScript("OnEnter", function(self)
+      self.isHovered = true
+      self:Update()
+    end)
+    button:SetScript("OnLeave", function(self)
+      self.isHovered = false
+      self:Update()
+    end)
+    button:SetScript("OnClick", function(self)
+      Baganator.Config.Set(Baganator.Config.Options.CURRENT_SKIN, self.skin)
+    end)
+
+    table.insert(card.Buttons, button)
+  end
+
+  card:SetHeight(26 + math.ceil(#card.Buttons / PREVIEW_COLUMNS) * PREVIEW_ROW_HEIGHT)
+
+  function card:Update()
+    for _, button in ipairs(self.Buttons) do
+      button:Update()
+    end
+  end
+
+  return card
+end
+
+-- Pages with a list of their names on the left. Returns a function that adds a page
+-- and returns its frame.
+local NAVIGATION_WIDTH = 112
+local function CreateNavigation(parent)
+  local pages, buttons = {}, {}
+
+  local function Select(index)
+    for i, page in ipairs(pages) do
+      page:SetShown(i == index)
+      buttons[i].Selected:SetShown(i == index)
+      buttons[i].Bar:SetShown(i == index)
+      local color = i == index and Style.text or Style.subtle
+      buttons[i].Label:SetTextColor(color[1], color[2], color[3])
+    end
+    parent.lastPage = index
+  end
+  parent.SelectPage = Select
+  parent.Pages, parent.PageButtons = pages, buttons
+
+  return function(text)
+    local index = #pages + 1
+
+    local button = CreateFrame("Button", nil, parent)
+    button:SetPoint("TOPLEFT", 12, -(index - 1) * 28)
+    button:SetSize(NAVIGATION_WIDTH - 12, 26)
+    button.Selected = CD.ColorTexture(button, "BACKGROUND", Style.card)
+    button.Selected:SetAllPoints()
+    button.Bar = CD.ColorTexture(button, "BORDER", Style.accent)
+    button.Bar:SetPoint("TOPLEFT")
+    button.Bar:SetPoint("BOTTOMLEFT")
+    button.Bar:SetWidth(2)
+    button.Label = button:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    button.Label:SetPoint("LEFT", 12, 0)
+    button.Label:SetPoint("RIGHT", -4, 0)
+    button.Label:SetJustifyH("LEFT")
+    button.Label:SetText(text)
+    local hover = CD.ColorTexture(button, "BACKGROUND", Style.accent, 0.08)
+    hover:SetAllPoints()
+    hover:Hide()
+    button:SetScript("OnEnter", function() hover:Show() end)
+    button:SetScript("OnLeave", function() hover:Hide() end)
+    button:SetScript("OnClick", function() Select(index) end)
+
+    local page = CreateFrame("Frame", nil, parent)
+    page:SetPoint("TOPLEFT", NAVIGATION_WIDTH, 0)
+    page:SetPoint("BOTTOMRIGHT")
+    page:Hide()
+
+    table.insert(buttons, button)
+    table.insert(pages, page)
+    return page
+  end
+end
+
 -- Flat outline button in the accent colour
 local function CreateFlatButton(parent, text)
   local button = CreateFrame("Button", nil, parent)
@@ -466,6 +588,19 @@ local function CreateFlatButton(parent, text)
   return button
 end
 
+CD.CreateFlatButton = CreateFlatButton
+-- Used for the Categories tab (Categories\Page.lua)
+CD.Layout = {
+  GAP = GAP,
+  GenerateCard = GenerateCard,
+  PlaceFull = PlaceFull,
+  PlaceLeft = PlaceLeft,
+  PlaceRight = PlaceRight,
+  RefreshCards = RefreshCards,
+  GetTab = GetTab,
+  GetWrapperFrame = GetWrapperFrame,
+}
+
 BaganatorCustomiseDialogMixin = {}
 
 function BaganatorCustomiseDialogMixin:OnLoad()
@@ -489,12 +624,10 @@ function BaganatorCustomiseDialogMixin:OnLoad()
   self.Tabs = {}
   self.Views = {}
 
-  self:SetupWindow()
-  self:SetupIcon()
-  self:SetupOpenClose()
-  self:SetupSorting()
-  self:SetupButtonsOptions()
-  self:SetupTooltips()
+  self:SetupLook()
+  self:SetupCategoriesOptions()
+  self:SetupBags()
+  self:SetupAdvanced()
 end
 
 function BaganatorCustomiseDialogMixin:SetIndex(index)
@@ -511,120 +644,79 @@ function BaganatorCustomiseDialogMixin:SetIndex(index)
   self.lastIndex = index
 end
 
-function BaganatorCustomiseDialogMixin:SetupWindow()
-  GetTab(self, BAGANATOR_L_WINDOWS)
+-- Skin, layout, item borders and sizes, with the options of the selected skin
+function BaganatorCustomiseDialogMixin:SetupLook()
+  GetTab(self, BAGANATOR_L_LOOK)
 
   local frame = GetWrapperFrame(self)
 
-  local junkDropDown
-  do
-    local junkPlugins = {
-      {label = BAGANATOR_L_POOR_QUALITY, id = "poor_quality"},
-    }
-    for id, pluginDetails in pairs(addonTable.JunkPlugins) do
-      table.insert(junkPlugins, {
-        label = pluginDetails.label,
-        id = id,
-      })
-    end
-    table.sort(junkPlugins, function(a, b)
-      return a.label < b.label
-    end)
-    junkDropDown = {
-      type = "dropdown",
-      option = "junk_plugin",
-      entries = {},
-      values = {},
-    }
-    for _, pluginInfo in ipairs(junkPlugins) do
-      table.insert(junkDropDown.entries, pluginInfo.label)
-      table.insert(junkDropDown.values, pluginInfo.id)
-    end
-    if addonTable.JunkPlugins[Baganator.Config.Get("junk_plugin")] == nil then
-      Baganator.Config.ResetOne("junk_plugin")
-    end
+  local theme = GenerateSkinPicker(frame, BAGANATOR_L_THEME)
+  PlaceFull(theme, frame, 0)
+  local top = theme:GetHeight() + GAP
+
+  -- The right side is wider, for the texts of the skin options
+  local LEFT_WIDTH = 244
+  local function PlaceNarrow(card)
+    card:SetPoint("TOPLEFT", 12, -top)
+    card:SetWidth(LEFT_WIDTH)
+  end
+  local function PlaceWide(card)
+    card:SetPoint("TOPLEFT", 12 + LEFT_WIDTH + GAP, -top)
+    card:SetPoint("TOPRIGHT", -12, -top)
   end
 
-  local general = GenerateCard(frame, CARD_TITLES.GENERAL, OfType(WINDOW_OPTIONS, "checkbox"))
-  PlaceFull(general, frame, 0)
-  local top = general:GetHeight() + GAP
+  local layout = GenerateCard(frame, BAGANATOR_L_LAYOUT, {{
+    type = "dropdown",
+    option = Baganator.Config.Options.LAYOUT,
+    entries = {BAGANATOR_L_NORMAL, BAGANATOR_L_COMPACT, BAGANATOR_L_GRID},
+    values = {"normal", "compact", "grid"},
+  }})
+  PlaceNarrow(layout)
 
-  local size = GenerateCard(frame, CARD_TITLES.SIZE, OfType(WINDOW_OPTIONS, "slider"))
-  PlaceLeft(size, frame, top)
+  local borders = GenerateCard(frame, BAGANATOR_L_ITEM_BORDERS, {{
+    type = "dropdown",
+    option = Baganator.Config.Options.ITEM_BORDERS,
+    entries = {BAGANATOR_L_THIN, BAGANATOR_L_SOFT, BAGANATOR_L_STRONG},
+    values = {"thin", "soft", "strong"},
+  }})
+  PlaceWide(borders)
+  top = top + layout:GetHeight() + GAP
 
-  local junk = GenerateCard(frame, BAGANATOR_L_JUNK_DETECTION, {junkDropDown})
-  PlaceRight(junk, frame, top)
+  local size = GenerateCard(frame, CARD_TITLES.SIZE, {
+    WithOptions(WINDOW_OPTIONS, "bag_view_width")[1],
+    WithOptions(WINDOW_OPTIONS, "bank_view_width")[1],
+    WithOptions(ICON_OPTIONS, "bag_icon_size")[1],
+  })
+  PlaceNarrow(size)
 
-  local resetPositions = CreateFlatButton(frame, BAGANATOR_L_RESET_POSITIONS)
-  resetPositions:SetPoint("TOPLEFT", junk, "BOTTOMLEFT", 12, -GAP)
-  resetPositions:SetScript("OnClick", function()
-    Baganator.CallbackRegistry:TriggerEvent("ResetFramePositions")
-  end)
+  local skinCards = {}
+  for _, skin in ipairs(Baganator.Skins.Available) do
+    skinCards[skin.key] = GenerateCard(frame, skin.label, skin.options)
+    PlaceWide(skinCards[skin.key])
+    -- Ends where the card next to it ends
+    skinCards[skin.key]:SetHeight(size:GetHeight())
+  end
 
-  frame:SetScript("OnShow", function()
-    RefreshCards(general, size, junk)
+  local function Refresh()
+    local current = Baganator.Config.Get(Baganator.Config.Options.CURRENT_SKIN)
+    for key, card in pairs(skinCards) do
+      card:SetShown(key == current)
+    end
+    theme:Update()
+    RefreshCards(layout, borders, size, skinCards[current])
+  end
+
+  frame:SetScript("OnShow", Refresh)
+  Baganator.CallbackRegistry:RegisterCallback("SettingChanged", function(_, settingName)
+    if settingName == Baganator.Config.Options.CURRENT_SKIN and frame:IsVisible() then
+      Refresh()
+    end
   end)
 end
 
-function BaganatorCustomiseDialogMixin:SetupIcon()
-  GetTab(self, BAGANATOR_L_ICONS)
-
-  local frame = GetWrapperFrame(self)
-
-  local display = GenerateCard(frame, CARD_TITLES.DISPLAY, OfType(ICON_OPTIONS, "checkbox"))
-  PlaceFull(display, frame, 0)
-  local top = display:GetHeight() + GAP
-
-  local iconSize = GenerateCard(frame, CARD_TITLES.ICON_SIZE, WithOption(ICON_OPTIONS, "bag_icon_size"))
-  PlaceLeft(iconSize, frame, top)
-  local iconText = GenerateCard(frame, CARD_TITLES.ICON_TEXT, WithOption(ICON_OPTIONS, "icon_text_font_size"))
-  PlaceRight(iconText, frame, top)
-  top = top + math.max(iconSize:GetHeight(), iconText:GetHeight()) + GAP
-
-  local corners = GenerateCard(frame, BAGANATOR_L_ICON_CORNER_PRIORITIES, {})
-  PlaceFull(corners, frame, top)
-  local cornersEditor = Baganator.CustomiseDialog.GetCornersEditor(corners)
-  cornersEditor:ClearAllPoints()
-  cornersEditor:SetPoint("TOP", corners, "TOP", 0, -24)
-  corners:SetHeight(24 + cornersEditor:GetHeight() + 10)
-
-  local itemButton
-  if Baganator.Constants.IsRetail then
-    itemButton = CreateFrame("ItemButton", nil, corners)
-  else
-    itemButton = CreateFrame("Button", nil, corners, "ItemButtonTemplate")
-  end
-  itemButton:SetPoint("CENTER", cornersEditor, 0, -15)
-
-  frame:SetScript("OnShow", function()
-    RefreshCards(display, iconSize, iconText)
-  end)
-end
-
-function BaganatorCustomiseDialogMixin:SetupOpenClose()
-  GetTab(self, BAGANATOR_L_AUTO_OPEN_CLOSE)
-
-  local frame = GetWrapperFrame(self)
-
-  local shown = OfType(OPEN_CLOSE_OPTIONS, "checkbox")
-  local leftCount = math.ceil(#shown / 2)
-  local left, right = {}, {}
-  for index, option in ipairs(shown) do
-    table.insert(index <= leftCount and left or right, option)
-  end
-
-  local leftCard = GenerateCard(frame, CARD_TITLES.OPEN_BAGS_WITH, left)
-  PlaceLeft(leftCard, frame, 0)
-  local rightCard = GenerateCard(frame, "", right)
-  PlaceRight(rightCard, frame, 0)
-
-  frame:SetScript("OnShow", function()
-    RefreshCards(leftCard, rightCard)
-  end)
-end
-
-function BaganatorCustomiseDialogMixin:SetupSorting()
-  GetTab(self, BAGANATOR_L_SORTING)
+-- What the bags do: when they open, how they are sorted, junk and moving windows
+function BaganatorCustomiseDialogMixin:SetupBags()
+  GetTab(self, BAGANATOR_L_BAGS)
 
   local frame = GetWrapperFrame(self)
 
@@ -664,6 +756,133 @@ function BaganatorCustomiseDialogMixin:SetupSorting()
     end
   end
 
+  local junkDropDown
+  do
+    local junkPlugins = {
+      {label = BAGANATOR_L_POOR_QUALITY, id = "poor_quality"},
+    }
+    for id, pluginDetails in pairs(addonTable.JunkPlugins) do
+      table.insert(junkPlugins, {
+        label = pluginDetails.label,
+        id = id,
+      })
+    end
+    table.sort(junkPlugins, function(a, b)
+      return a.label < b.label
+    end)
+    junkDropDown = {
+      type = "dropdown",
+      option = "junk_plugin",
+      entries = {},
+      values = {},
+    }
+    for _, pluginInfo in ipairs(junkPlugins) do
+      table.insert(junkDropDown.entries, pluginInfo.label)
+      table.insert(junkDropDown.values, pluginInfo.id)
+    end
+    if addonTable.JunkPlugins[Baganator.Config.Get("junk_plugin")] == nil then
+      Baganator.Config.ResetOne("junk_plugin")
+    end
+  end
+
+  local openWith = GenerateCard(frame, CARD_TITLES.OPEN_BAGS_WITH, OfType(OPEN_CLOSE_OPTIONS, "checkbox"))
+  PlaceLeft(openWith, frame, 0)
+
+  local sorting = GenerateCard(frame, BAGANATOR_L_SORT_METHOD, {
+    typeDropDown,
+    WithOptions(SORTING_OPTIONS, "auto_sort_on_open")[1],
+  })
+  PlaceRight(sorting, frame, 0)
+  local top = sorting:GetHeight() + GAP
+
+  local junk = GenerateCard(frame, BAGANATOR_L_JUNK_DETECTION, {junkDropDown})
+  PlaceRight(junk, frame, top)
+  top = top + junk:GetHeight() + GAP
+
+  local windows = GenerateCard(frame, BAGANATOR_L_WINDOWS, WithOptions(WINDOW_OPTIONS, "lock_frames"))
+  PlaceRight(windows, frame, top)
+
+  local resetPositions = CreateFlatButton(windows, BAGANATOR_L_RESET_POSITIONS)
+  resetPositions:SetPoint("TOPLEFT", 12, -windows:GetHeight())
+  resetPositions:SetScript("OnClick", function()
+    Baganator.CallbackRegistry:TriggerEvent("ResetFramePositions")
+  end)
+  windows:SetHeight(windows:GetHeight() + resetPositions:GetHeight() + 12)
+
+  frame:SetScript("OnShow", function()
+    RefreshCards(openWith, sorting, junk, windows)
+  end)
+end
+
+-- Everything that is rarely changed, on pages with their names on the left
+function BaganatorCustomiseDialogMixin:SetupAdvanced()
+  GetTab(self, BAGANATOR_L_ADVANCED)
+
+  local frame = GetWrapperFrame(self)
+  local AddPage = CreateNavigation(frame)
+
+  self:SetupAdvancedIcons(AddPage(BAGANATOR_L_ICONS))
+  self:SetupAdvancedWindows(AddPage(BAGANATOR_L_WINDOWS))
+  self:SetupAdvancedButtons(AddPage(BAGANATOR_L_BUTTONS))
+  self:SetupAdvancedSorting(AddPage(BAGANATOR_L_SORTING))
+  self:SetupTooltips(AddPage(BAGANATOR_L_TOOLTIPS))
+
+  frame:SetScript("OnShow", function()
+    frame.SelectPage(frame.lastPage or 1)
+  end)
+end
+
+function BaganatorCustomiseDialogMixin:SetupAdvancedIcons(frame)
+  local options = OfType(ICON_OPTIONS, "checkbox")
+  table.insert(options, WithOptions(ICON_OPTIONS, "icon_text_font_size")[1])
+  local display = GenerateCard(frame, CARD_TITLES.DISPLAY, options)
+  PlaceFull(display, frame, 0)
+
+  local corners = GenerateCard(frame, BAGANATOR_L_ICON_CORNER_PRIORITIES, {})
+  PlaceFull(corners, frame, display:GetHeight() + GAP)
+  local cornersEditor = Baganator.CustomiseDialog.GetCornersEditor(corners)
+  cornersEditor:SetSize(463, 204)
+  cornersEditor:ClearAllPoints()
+  cornersEditor:SetPoint("TOPLEFT", corners, "TOPLEFT", 12, -24)
+  corners:SetHeight(24 + cornersEditor:GetHeight() + 10)
+
+  local itemButton
+  if Baganator.Constants.IsRetail then
+    itemButton = CreateFrame("ItemButton", nil, corners)
+  else
+    itemButton = CreateFrame("Button", nil, corners, "ItemButtonTemplate")
+  end
+  itemButton:SetPoint("CENTER", cornersEditor, 0, -15)
+
+  frame:SetScript("OnShow", function()
+    RefreshCards(display)
+  end)
+end
+
+function BaganatorCustomiseDialogMixin:SetupAdvancedWindows(frame)
+  local windows = GenerateCard(frame, BAGANATOR_L_WINDOWS, WithOptions(WINDOW_OPTIONS,
+    "enable_backpack_view", "enable_bank_view", "enable_guild_view", "show_search_box",
+    "bag_empty_space_at_top", "show_character_race_icons"))
+  PlaceFull(windows, frame, 0)
+
+  local size = GenerateCard(frame, CARD_TITLES.SIZE, WithOptions(WINDOW_OPTIONS, "guild_view_width"))
+  PlaceFull(size, frame, windows:GetHeight() + GAP)
+
+  frame:SetScript("OnShow", function()
+    RefreshCards(windows, size)
+  end)
+end
+
+function BaganatorCustomiseDialogMixin:SetupAdvancedButtons(frame)
+  local buttons = GenerateCard(frame, BAGANATOR_L_BUTTONS, OfType(BUTTONS_OPTIONS, "checkbox"))
+  PlaceFull(buttons, frame, 0)
+
+  frame:SetScript("OnShow", function()
+    RefreshCards(buttons)
+  end)
+end
+
+function BaganatorCustomiseDialogMixin:SetupAdvancedSorting(frame)
   local guildDropDown
   if next(addonTable.ExternalGuildBankSorts) ~= nil then
     local allModes = {}
@@ -689,21 +908,20 @@ function BaganatorCustomiseDialogMixin:SetupSorting()
     end
   end
 
-  local behaviour = GenerateCard(frame, CARD_TITLES.BEHAVIOUR, OfType(SORTING_OPTIONS, "checkbox"))
+  local behaviour = GenerateCard(frame, CARD_TITLES.BEHAVIOUR, WithOptions(SORTING_OPTIONS,
+    "sort_start_at_bottom", "reverse_groups_sort_order"))
   PlaceFull(behaviour, frame, 0)
   local top = behaviour:GetHeight() + GAP
 
-  local ignore = GenerateCard(frame, CARD_TITLES.IGNORE_SLOTS, OfType(SORTING_OPTIONS, "slider"))
+  local ignore = GenerateCard(frame, CARD_TITLES.IGNORE_SLOTS, WithOptions(SORTING_OPTIONS,
+    "sort_ignore_slots_count_2", "sort_ignore_bank_slots_count", "sort_ignore_slots_at_end"))
   PlaceFull(ignore, frame, top)
   top = top + ignore:GetHeight() + GAP
 
-  local method = GenerateCard(frame, BAGANATOR_L_SORT_METHOD, {typeDropDown})
-  PlaceLeft(method, frame, top)
-
-  local cards = {behaviour, ignore, method}
+  local cards = {behaviour, ignore}
   if guildDropDown then
     local guildMethod = GenerateCard(frame, BAGANATOR_L_GUILD_BANK_SORT_METHOD, {guildDropDown})
-    PlaceRight(guildMethod, frame, top)
+    PlaceFull(guildMethod, frame, top)
     table.insert(cards, guildMethod)
   end
 
@@ -712,26 +930,9 @@ function BaganatorCustomiseDialogMixin:SetupSorting()
   end)
 end
 
-function BaganatorCustomiseDialogMixin:SetupButtonsOptions()
-  GetTab(self, BAGANATOR_L_BUTTONS)
-
-  local frame = GetWrapperFrame(self)
-
-  local buttons = GenerateCard(frame, BAGANATOR_L_BUTTONS, OfType(BUTTONS_OPTIONS, "checkbox"))
-  PlaceFull(buttons, frame, 0)
-
-  frame:SetScript("OnShow", function()
-    RefreshCards(buttons)
-  end)
-end
-
 -- 1.14.2 port, round 7: Syndicator's tooltip options (Syndicator\Options\
--- Initialize.lua) as a real tab; they read and write Syndicator's settings.
-function BaganatorCustomiseDialogMixin:SetupTooltips()
-  GetTab(self, BAGANATOR_L_TOOLTIPS)
-
-  local frame = GetWrapperFrame(self)
-
+-- Initialize.lua); they read and write Syndicator's settings.
+function BaganatorCustomiseDialogMixin:SetupTooltips(frame)
   local options = Syndicator.Options.TooltipOptions
   for _, option in ipairs(options) do
     option.config = Syndicator.Config
@@ -742,7 +943,7 @@ function BaganatorCustomiseDialogMixin:SetupTooltips()
   local top = settings:GetHeight() + GAP
 
   local limit = GenerateCard(frame, CARD_TITLES.LIMIT, OfType(options, "slider"))
-  PlaceLeft(limit, frame, top)
+  PlaceFull(limit, frame, top)
 
   frame:SetScript("OnShow", function()
     RefreshCards(settings, limit)
@@ -750,5 +951,18 @@ function BaganatorCustomiseDialogMixin:SetupTooltips()
 end
 
 function BaganatorCustomiseDialogMixin:OnShow()
+  self:SpaceTabs()
   self:SetIndex(self.lastIndex or 1)
+end
+
+-- The tabs stand 22 apart, or closer when they would not fit next to each other
+function BaganatorCustomiseDialogMixin:SpaceTabs()
+  local room = self:GetWidth() - 36
+  for _, tab in ipairs(self.Tabs) do
+    room = room - tab:GetWidth()
+  end
+  local spacing = math.max(8, math.min(22, room / (#self.Tabs - 1)))
+  for index = 2, #self.Tabs do
+    self.Tabs[index]:SetPoint("LEFT", self.Tabs[index - 1], "RIGHT", spacing, 0)
+  end
 end

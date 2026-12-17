@@ -31,6 +31,9 @@ if Syndicator.Constants.IsClassic then
         rightText = rightFontString:GetText(),
         rightColor = CreateColor(rightFontString:GetTextColor())
       }
+      if not rightFontString:IsShown() or entry.rightText == "" or entry.rightText == nil then -- May have text from a previous item
+        entry.rightText, entry.rightColor = nil, nil
+      end
       if entry.leftText or entry.rightText then
         table.insert(dump, entry)
       end

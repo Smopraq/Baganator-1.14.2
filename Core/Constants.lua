@@ -43,10 +43,33 @@ Baganator.Constants.Events = {
   "HighlightBagItems",
   "ClearHighlightBag",
 
+  "BagCacheAfterNewItemsUpdate",
+  "ForceClearedNewItems",
+
   "ContentRefreshRequired",
+  "SearchMonitorComplete",
+
+  "CategoryAddItemStart",
+  "CategoryAddItemEnd",
+  "ItemSpellTargeted", -- Lockpicking (probably)
+  "ItemSpellUsed", -- Right-click on an item with a spell (maybe)
+  "ItemContextChanged", -- At the vendor or auction house, for fading items
   "PluginsUpdated",
 
   "TransferCancel",
+}
+
+-- What changed since the category views were last drawn
+Baganator.Constants.RefreshReason = {
+  ItemData = 2,
+  ItemWidgets = 4,
+  ItemTextures = 8,
+  Searches = 16,
+  Layout = 32,
+  Sorts = 128,
+  Flow = 256,
+  Cosmetic = 512,
+  Character = 1024,
 }
 
 Baganator.Constants.SortStatus = {

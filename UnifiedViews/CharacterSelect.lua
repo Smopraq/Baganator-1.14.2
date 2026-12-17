@@ -59,7 +59,7 @@ function CharacterSelectSidebarMixin:OnLoad()
   self:SetClampedToScreen(true)
 
   Baganator.CallbackRegistry:RegisterCallback("SettingChanged",  function(_, settingName)
-    if tIndexOf(Baganator.Config.VisualsFrameOnlySettings, settingName) ~= nil then
+    if tIndexOf(Baganator.Config.VisualsFrameOnlySettings, settingName) ~= nil or settingName == Baganator.Config.Options.CURRENT_SKIN then
       if self:IsVisible() then
         Baganator.Utilities.ApplyVisuals(self)
       end

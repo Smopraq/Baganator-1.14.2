@@ -10,6 +10,10 @@ local function GetItemName(details)
   elseif C_Item.IsItemDataCachedByID(details.itemID) then
     details.itemName = C_Item.GetItemNameByID(details.itemLink) or C_Item.GetItemNameByID(details.itemID)
   end
+
+  if not details.itemName then
+    C_Item.RequestLoadItemDataByID(details.itemID)
+  end
 end
 
 local function GetClassSubClass(details)
@@ -17,27 +21,39 @@ local function GetClassSubClass(details)
     return
   end
 
-  if details.itemID == Syndicator.Constants.BattlePetCageID then
+  local override = Syndicator.Search.Constants.TypeOverridesMap[details.itemID]
+  if override then
+    details.classID = override.classID
+    details.subClassID = override.subClassID
+  elseif details.itemID == Syndicator.Constants.BattlePetCageID then
     local petID = details.itemLink:match("battlepet:(%d+)")
     local itemName, _, petType = C_PetJournal.GetPetInfoBySpeciesID(tonumber(petID))
     details.classID = Enum.ItemClass.Battlepet
     details.subClassID = petType - 1
   else
-    local classID, subClassID = select(6, GetItemInfoInstant(details.itemLink))
-    if not classID then
-      classID, subClassID = GetItemInfoInstant(details.itemID)
+    local invType, _, classID, subClassID = select(4, GetItemInfoInstant(details.itemID))
+    -- -1 marks an item the client doesn't know, so searches don't wait for it
+    details.classID = classID or -1
+    details.subClassID = subClassID or -1
+    if invType == "INVTYPE_CLOAK" then
+      details.subClassID = 0
     end
-    details.classID = classID
-    details.subClassID = subClassID
   end
 end
+Syndicator.Search.GetClassSubClass = GetClassSubClass
 
 local function PetCheck(details)
   return details.classID == Enum.ItemClass.Battlepet or (details.classID == Enum.ItemClass.Miscellaneous and details.subClassID == Enum.ItemMiscellaneousSubclass.CompanionPet)
 end
 
 local function ReagentCheck(details)
-  return (select(17, GetItemInfo(details.itemID)))
+  -- Trade good that isn't an explosive or device
+  return details.classID == 7 and details.subClassID ~= 2 and details.subClassID ~= 3
+end
+
+local function SpellReagentCheck(details)
+  return details.classID == Enum.ItemClass.Reagent and details.subClassID == 0
+    or details.classID == Enum.ItemClass.Miscellaneous and details.subClassID == 1
 end
 
 local function SetCheck(details)
@@ -45,7 +61,7 @@ local function SetCheck(details)
 end
 
 local function EngravableCheck(details)
-  return details.isEngravable
+  return details.isEngravable == true
 end
 
 local function EngravedCheck(details)
@@ -65,11 +81,14 @@ local function FoodCheck(details)
 end
 
 local function PotionCheck(details)
-  return details.classID == Enum.ItemClass.Consumable and (details.subClassID == 1 or details.subClassID == 2)
+  return details.classID == Enum.ItemClass.Consumable and (details.subClassID == 1 or details.subClassID == 2 or details.subClassID == 3)
 end
 
 local function JunkCheck(details)
-  return details.isJunk == true
+  if details.isJunk ~= nil then
+    return details.isJunk
+  end
+  return details.quality == Enum.ItemQuality.Poor
 end
 
 local function CosmeticCheck(details)
@@ -112,12 +131,24 @@ local function RelicCheck(details)
 end
 
 local function StackableCheck(details)
-  details.isStackable = details.isStackable or C_Item.GetItemMaxStackSizeByID(details.itemID) > 1
+  if details.isStackable == nil then
+    local stackSize = C_Item.GetItemMaxStackSizeByID(details.itemID)
+    if stackSize == nil then
+      C_Item.RequestLoadItemDataByID(details.itemID)
+      return nil
+    end
+    details.isStackable = stackSize > 1
+  end
   return details.isStackable
 end
 
 local function GetTooltipInfoSpell(details)
   if details.tooltipInfoSpell then
+    return
+  end
+
+  if not C_Item.IsItemDataCachedByID(details.itemID) then
+    C_Item.RequestLoadItemDataByID(details.itemID)
     return
   end
 
@@ -128,6 +159,8 @@ local function GetTooltipInfoSpell(details)
   end
   details.tooltipInfoSpell = details.tooltipGetter() or {lines={}}
 end
+
+Syndicator.Search.GetTooltipInfoSpell = GetTooltipInfoSpell
 
 --[[local function ReputationCheck(details)
   GetTooltipInfoSpell(details)
@@ -296,6 +329,81 @@ local function IsTradeableLoot(details)
   return false
 end
 
+local function UniqueCheck(details)
+  GetTooltipInfoSpell(details)
+
+  if not details.tooltipInfoSpell then
+    return
+  end
+
+  for _, row in ipairs(details.tooltipInfoSpell.lines) do
+    if row.leftText == ITEM_UNIQUE then
+      return true
+    end
+  end
+  return false
+end
+
+-- 1.14.2 port: upstream skips items that have no loot. What this client says
+-- about loot in lockboxes isn't known, so only the tooltip is used
+local function LockedCheck(details)
+  GetTooltipInfoSpell(details)
+
+  if not details.tooltipInfoSpell then
+    return
+  end
+
+  for _, row in ipairs(details.tooltipInfoSpell.lines) do
+    if row.leftText == LOCKED then
+      return true
+    end
+  end
+  return false
+end
+
+local function UsableCheck(details)
+  GetTooltipInfoSpell(details)
+
+  if not details.tooltipInfoSpell then
+    return
+  end
+
+  for _, row in ipairs(details.tooltipInfoSpell.lines) do
+    if row.leftText and row.leftColor.r == 1 and row.leftColor.g < 0.2 and row.leftColor.b < 0.2 and row.leftText ~= SPELL_FAILED_NOT_HERE then
+      return false
+    end
+    if row.rightColor and row.rightColor.r == 1 and row.rightColor.g < 0.2 and row.rightColor.b < 0.2 then
+      return false
+    end
+  end
+  return true
+end
+
+-- Check for a tooltip line that is exactly one of the texts
+local function GetTooltipLineCheck(...)
+  local texts = {}
+  for index = 1, select("#", ...) do
+    local text = select(index, ...)
+    if text then
+      texts[text] = true
+    end
+  end
+  return function(details)
+    GetTooltipInfoSpell(details)
+
+    if not details.tooltipInfoSpell then
+      return
+    end
+
+    for _, row in ipairs(details.tooltipInfoSpell.lines) do
+      if row.leftText and texts[row.leftText] then
+        return true
+      end
+    end
+    return false
+  end
+end
+
 local KEYWORDS_TO_CHECK = {
   [SYNDICATOR_L_KEYWORD_PET] = PetCheck,
   [SYNDICATOR_L_KEYWORD_BATTLE_PET] = PetCheck,
@@ -338,13 +446,33 @@ if Syndicator.Constants.IsRetail then
   KEYWORDS_TO_CHECK[TOY:lower()] = ToyCheck
 end
 
+-- Remove the search operators from a keyword so that it can be typed as a search
+function Syndicator.Search.CleanKeyword(keyword)
+  return (keyword:gsub("[()&|~!]", " "):gsub("%s+", " "):gsub(" $", ""))
+end
+
 local function AddKeyword(keyword, check)
+  keyword = Syndicator.Search.CleanKeyword(keyword)
   local old = KEYWORDS_TO_CHECK[keyword]
   if old then
     KEYWORDS_TO_CHECK[keyword] = function(...) return old(...) or check(...) end
   else
     KEYWORDS_TO_CHECK[keyword] = check
   end
+end
+
+AddKeyword(SYNDICATOR_L_KEYWORD_EQUIPMENT_SET, SetCheck)
+AddKeyword(SYNDICATOR_L_KEYWORD_SPELL_REAGENT, SpellReagentCheck)
+AddKeyword(ITEM_UNIQUE:lower(), UniqueCheck)
+AddKeyword(SYNDICATOR_L_KEYWORD_LOCKED, LockedCheck)
+
+do
+  local keyringBagFamily = bit.lshift(1, 9 - 1)
+  local function KeyringCheck(details)
+    return details.classID == Enum.ItemClass.Key or bit.band(keyringBagFamily, GetItemFamily(details.itemID) or 0) ~= 0
+  end
+  AddKeyword(SYNDICATOR_L_KEYWORD_KEY, KeyringCheck)
+  AddKeyword(KEYRING:lower(), KeyringCheck)
 end
 
 local function PetCollectedCheck(details)
@@ -625,6 +753,80 @@ for _, s in ipairs(stats) do
   end
 end
 
+local function GetResistanceCheck(text)
+  return function(details)
+    if not Syndicator.Utilities.IsEquipment(details.itemLink) then
+      return false
+    end
+
+    GetTooltipInfoSpell(details)
+
+    if not details.tooltipInfoSpell then
+      return
+    end
+
+    for _, row in ipairs(details.tooltipInfoSpell.lines) do
+      if row.leftText and row.leftText:find(text, nil, true) then
+        return true
+      end
+    end
+    return false
+  end
+end
+
+-- 1.14.2 port: the client's own text for weapon damage isn't known, so number
+-- (%d) and text (%s) placeholders are both accepted
+local function GetDamagePattern(template)
+  return template and "^%+? ?" .. template:gsub("%%%d?%$?[ds]", "\a"):gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1"):gsub("\a", "(%%S+)") .. "$"
+end
+local damagePatterns = {
+  GetDamagePattern(DAMAGE_TEMPLATE_WITH_SCHOOL) or false, -- min, max, school
+  GetDamagePattern(SINGLE_DAMAGE_TEMPLATE_WITH_SCHOOL) or false, -- amount, school
+  GetDamagePattern(DAMAGE_TEMPLATE) or false,
+  GetDamagePattern(SINGLE_DAMAGE_TEMPLATE) or false,
+}
+
+local function GetDamageTypes(details)
+  if details.damageTypes then
+    return
+  end
+
+  GetTooltipInfoSpell(details)
+
+  if not details.tooltipInfoSpell then
+    return
+  end
+
+  details.damageTypes = {}
+
+  for _, row in ipairs(details.tooltipInfoSpell.lines) do
+    local text = row.leftText
+    if text then
+      local school = damagePatterns[1] and select(3, text:match(damagePatterns[1])) or damagePatterns[2] and select(2, text:match(damagePatterns[2]))
+      if school then
+        details.damageTypes[school] = true
+      elseif damagePatterns[3] and text:match(damagePatterns[3]) or damagePatterns[4] and text:match(damagePatterns[4]) then
+        details.damageTypes[STRING_SCHOOL_PHYSICAL or ""] = true
+      end
+    end
+  end
+end
+
+local function GetDamageTypeCheck(school)
+  return function(details)
+    if not Syndicator.Utilities.IsEquipment(details.itemLink) then
+      return false
+    end
+
+    GetDamageTypes(details)
+
+    if not details.damageTypes then
+      return
+    end
+    return details.damageTypes[school] == true
+  end
+end
+
 -- Sorted in initialize function later
 local sortedKeywords = {}
 
@@ -748,12 +950,22 @@ local function ItemLevelMaxPatternCheck(details, text)
   return details.itemLevel and details.itemLevel >= tonumber(maxText)
 end
 
+local function ExactKeywordCheck(details, text)
+  local check = KEYWORDS_TO_CHECK[text:match("^#(.*)$")]
+  if check then
+    return check(details)
+  else
+    return false
+  end
+end
+
 local patterns = {
   ["^%d+$"] = ItemLevelPatternCheck,
   ["^=%d+$"] = ExactItemLevelPatternCheck,
   ["^%d+%-%d+$"] = ItemLevelRangePatternCheck,
   ["^%>%d+$"] = ItemLevelMaxPatternCheck,
   ["^%<%d+$"] = ItemLevelMinPatternCheck,
+  ["^%#.*$"] = ExactKeywordCheck,
 }
 
 -- Used to prevent equipment and use returning results based on partial words in
@@ -843,19 +1055,19 @@ local function PatternSearch(searchString)
 end
 
 -- Previously found search terms checks by keyword or pattern
-local matches = {}
+local savedMatches = {}
 -- Search terms with no keyword or pattern match
-local rejects = {}
+local savedRejects = {}
 
 -- Each keyword/pattern check function returns nil if the data needed to
 -- complete the check doesn't exist yet. Then the item will be queued for
 -- checking again on a later frame. If the data is available either true or
 -- false is returned.
 local function ApplyKeyword(searchString)
-  local check = matches[searchString]
-  if check then
-    return check
-  elseif not rejects[searchString] then
+  local savedCheck = savedMatches[searchString]
+  if savedCheck then
+    return savedCheck
+  elseif not savedRejects[searchString] then
     local keywords = BinarySmartSearch(searchString)
     if #keywords > 0 then
       local matchesTextToUse = MatchesText
@@ -869,123 +1081,248 @@ local function ApplyKeyword(searchString)
       -- the details match the keyword's criteria
       local check = function(details)
         local matches = matchesTextToUse(details, searchString)
+        local finalDoNotCache = false
         if matches == nil then
           return nil
         elseif matches then
           return true
         end
         -- Cache results for each keyword to speed up continuing searches
-        if not details.matchInfo then
-          details.matchInfo = {}
+        if not details.keywordMatchInfo then
+          details.keywordMatchInfo = {}
         end
         local miss = false
         for _, k in ipairs(keywords) do
-          if details.matchInfo[k] == nil or NO_CACHING_KEYWORDS[k] then
+          if details.keywordMatchInfo[k] == nil then
             -- Keyword results not cached yet
             local result = KEYWORDS_TO_CHECK[k](details, searchString)
+            local doNotCache = NO_CACHING_KEYWORDS[k]
+            finalDoNotCache = doNotCache or finalDoNotCache
             if result then
-              details.matchInfo[k] = true
-              return true
+              if not doNotCache then
+                details.keywordMatchInfo[k] = true
+              end
+              return true, finalDoNotCache
             elseif result ~= nil then
-              details.matchInfo[k] = false
+              if not doNotCache then
+                details.keywordMatchInfo[k] = false
+              end
             else
               miss = true
             end
-          elseif details.matchInfo[k] then
+          elseif details.keywordMatchInfo[k] then
             -- got a positive result cached, we're done
-            return true
+            return true, finalDoNotCache
           end
         end
         if miss then
           return nil
         else
-          return false
+          return false, finalDoNotCache
         end
       end
-      matches[searchString] = check
+      savedMatches[searchString] = check
       return check
     end
 
     -- See if a pattern matches, e.g. item level range
     local patternChecker = PatternSearch(searchString)
     if patternChecker then
-      matches[searchString] = patternChecker
+      savedMatches[searchString] = patternChecker
       return function(details)
         return patternChecker(details, searchString)
       end
     end
 
     -- Couldn't find anything that matched
-    rejects[searchString] = true
+    savedRejects[searchString] = true
   end
   return MatchesText
 end
 
-local function ApplyCombinedTerms(fullSearchString)
-  if fullSearchString:match("[|]") then
-    local checks = {}
-    local checkPart = {}
-    for part in fullSearchString:gmatch("[^|]+") do
-      table.insert(checks, ApplyCombinedTerms(part))
-      table.insert(checkPart, part)
-    end
+local function BlendOperations(checks, checkPart, operator)
+  if operator == "|" and #checks > 1 then
     return function(details)
+      local finalDoNotCache = false
       for index, check in ipairs(checks) do
-        local result = check(details, checkPart[index])
+        local result, doNotCache = check(details, checkPart[index])
+        finalDoNotCache = doNotCache or finalDoNotCache
         if result then
-          return true
+          return true, finalDoNotCache
         elseif result == nil then
           return nil
         end
       end
-      return false
+      return false, finalDoNotCache
     end
-  elseif fullSearchString:match("[&]") then
-    local checks = {}
-    local checkPart = {}
-    for part in fullSearchString:gmatch("[^&]+") do
-      table.insert(checks, ApplyCombinedTerms(part))
-      table.insert(checkPart, part)
-    end
+  elseif operator == "&" and #checks > 1 then
     return function(details)
+      local finalDoNotCache = false
       for index, check in ipairs(checks) do
-        local result = check(details, checkPart[index])
+        local result, doNotCache = check(details, checkPart[index])
+        finalDoNotCache = doNotCache or finalDoNotCache
         if result == false then
-          return false
+          return false, finalDoNotCache
         elseif result == nil then
-          return nil
+          return nil, finalDoNotCache
         end
       end
-      return true
+      return true, finalDoNotCache
     end
-  elseif fullSearchString:match("^~") then
-    local newSearchString = fullSearchString:sub(2, #fullSearchString)
-    local nested = ApplyCombinedTerms(newSearchString)
+  elseif (operator == "~" or operator == "!") and #checks > 0 then
     return function(details)
-      local result = nested(details, newSearchString)
+      local result, doNotCache = checks[1](details, checkPart[1])
       if result ~= nil then
-        return not result
+        return not result, doNotCache
+      else
+        return nil
       end
-      return nil
+    end
+  elseif #checks == 1 then
+    return function(details)
+      return checks[1](details, checkPart[1])
     end
   else
-    return ApplyKeyword(fullSearchString)
+    return function() return true end
+  end
+end
+
+local levelToOp = {
+  [0] = "|",
+  [1] = "&",
+  [2] = "~",
+}
+
+local function ApplyTokens(tokens, startIndex)
+  local checks = {}
+  local level = 0
+  local checkLevel = {}
+  local checkPart = {}
+  -- Get the items part of the current group caused by an & or ~
+  local function ScanBack(newLevel)
+    while level > newLevel do
+      local oldLevel = level
+      level = level - 1
+      local scanIndex = #checks
+      while scanIndex > 0 and checkLevel[scanIndex] > level do
+        scanIndex = scanIndex - 1
+      end
+      local checksTmp = {}
+      local checkPartTmp = {}
+      for i = #checks, scanIndex + 1, -1 do
+        local c = checks[i]
+        local cPart = checkPart[i]
+        checks[i] = nil
+        checkLevel[i] = nil
+        checkPart[i] = nil
+        table.insert(checksTmp, c)
+        checkPartTmp[#checksTmp] = cPart
+      end
+      table.insert(checks, BlendOperations(checksTmp, checkPartTmp, levelToOp[oldLevel]))
+      table.insert(checkLevel, level)
+    end
+    level = newLevel
+  end
+  local index = startIndex
+  while index < #tokens do
+    index = index + 1
+    local t = tokens[index]
+    if t == "~" or t == "!" then
+      level = 2
+    elseif t == "&" then
+      ScanBack(1)
+      checkLevel[#checkLevel] = level
+    elseif t == "|" then
+      ScanBack(0)
+    elseif t == "(" then
+      local newCheck, endIndex = ApplyTokens(tokens, index)
+      table.insert(checks, newCheck)
+      table.insert(checkLevel, level)
+      index = endIndex
+    elseif t == ")" then
+      break
+    else
+      table.insert(checks, ApplyKeyword(t))
+      checkPart[#checks] = t
+      table.insert(checkLevel, level)
+    end
+  end
+
+  ScanBack(0)
+
+  return BlendOperations(checks, checkPart, levelToOp[level]), index
+end
+
+local function ProcessTerms(text)
+  text = text:gsub("^%s*(.-)%s*$", "%1") -- remove surrounding whitespace
+
+  local index = text:find("[~&|()!]")
+  if index == nil then
+    return ApplyKeyword(text)
+  else
+    local tokens = {}
+
+    index = 1
+    text = text:gsub("||", "|")
+    while index < #text do
+      -- Find operators and any surrounding whitespace
+      local opIndexStart, opIndexEnd, op = text:find("%s*([%~%&%|%(%)%!])%s*", index)
+      if op then
+        local lead = text:sub(index, opIndexStart - 1)
+        if lead ~= "" then
+          table.insert(tokens, lead)
+        end
+        table.insert(tokens, op)
+        index = opIndexEnd + 1
+      else
+        break
+      end
+    end
+    local tail = text:sub(index, #text)
+    if tail ~= "" then
+      table.insert(tokens, tail)
+    end
+
+    local result = ApplyTokens(tokens, 0)
+
+    if not result then
+      return function() return true end
+    else
+      return result
+    end
   end
 end
 
 function Syndicator.Search.CheckItem(details, searchString)
-  local check = matches[searchString]
-  if not check then
-    check = ApplyCombinedTerms(searchString)
-    matches[searchString] = check
+  -- The keyword checks read classID and subClassID directly
+  GetClassSubClass(details)
+
+  details.fullMatchInfo = details.fullMatchInfo or {}
+  local result = details.fullMatchInfo[searchString]
+  if result ~= nil then
+    return details.fullMatchInfo[searchString]
   end
 
-  return check(details, searchString)
+  local check = savedMatches[searchString]
+  if not check then
+    check = ProcessTerms(searchString)
+    savedMatches[searchString] = check
+  end
+
+  local doNotCache
+  result, doNotCache = check(details, searchString)
+  if result == nil and details.classID == -1 then
+    result = false
+  end
+  if not doNotCache then
+    details.fullMatchInfo[searchString] = result
+  end
+  return result
 end
 
 function Syndicator.Search.ClearCache()
-  matches = {}
-  rejects = {}
+  savedMatches = {}
+  savedRejects = {}
 end
 
 function Syndicator.Search.InitializeSearchEngine()
@@ -999,21 +1336,37 @@ function Syndicator.Search.InitializeSearchEngine()
     end
   end
 
+  -- The client has no names for these, see Search\Constants.lua
   local tradeGoodsToCheck = {
-    5, -- cloth
-    6, -- leather
-    7, -- metal and stone
-    8, -- cooking
-    9, -- herb
-    10, -- elemental
+    [1] = SYNDICATOR_L_KEYWORD_SUBCLASS_PARTS,
+    [2] = SYNDICATOR_L_KEYWORD_SUBCLASS_EXPLOSIVES,
+    [3] = SYNDICATOR_L_KEYWORD_SUBCLASS_DEVICES,
+    [5] = SYNDICATOR_L_KEYWORD_SUBCLASS_CLOTH,
+    [6] = SYNDICATOR_L_KEYWORD_SUBCLASS_LEATHER,
+    [7] = SYNDICATOR_L_KEYWORD_SUBCLASS_METAL_AND_STONE,
+    [8] = SYNDICATOR_L_KEYWORD_SUBCLASS_MEAT,
+    [9] = SYNDICATOR_L_KEYWORD_SUBCLASS_HERB,
+    [10] = SYNDICATOR_L_KEYWORD_SUBCLASS_ELEMENTAL,
+    [12] = SYNDICATOR_L_KEYWORD_SUBCLASS_ENCHANTING,
   }
-  for _, subClass in ipairs(tradeGoodsToCheck) do
-    local keyword = GetItemSubClassInfo(7, subClass)
-    if keyword ~= nil then
-      AddKeyword(keyword:lower(), function(details)
-        return details.classID == 7 and details.subClassID == subClass
-      end)
-    end
+  for subClass, keyword in pairs(tradeGoodsToCheck) do
+    AddKeyword(keyword:lower(), function(details)
+      return details.classID == 7 and details.subClassID == subClass
+    end)
+  end
+  local consumablesToCheck = {
+    [1] = SYNDICATOR_L_KEYWORD_SUBCLASS_POTION,
+    [2] = SYNDICATOR_L_KEYWORD_SUBCLASS_ELIXIR,
+    [3] = SYNDICATOR_L_KEYWORD_SUBCLASS_FLASK,
+    [4] = SYNDICATOR_L_KEYWORD_SUBCLASS_SCROLL,
+    [5] = SYNDICATOR_L_KEYWORD_SUBCLASS_FOOD_AND_DRINK,
+    [6] = SYNDICATOR_L_KEYWORD_SUBCLASS_ITEM_ENHANCEMENT,
+    [7] = SYNDICATOR_L_KEYWORD_SUBCLASS_BANDAGES,
+  }
+  for subClass, keyword in pairs(consumablesToCheck) do
+    AddKeyword(keyword:lower(), function(details)
+      return details.classID == 0 and details.subClassID == subClass
+    end)
   end
 
   local armorTypesToCheck = {
@@ -1058,10 +1411,45 @@ function Syndicator.Search.InitializeSearchEngine()
     end
   end
 
+  -- Tooltip checks go last, so that an item still waiting for its tooltip isn't
+  -- rejected by another check for the same keyword
+  AddKeyword(SYNDICATOR_L_KEYWORD_RING, function(details)
+    GetInvType(details)
+    return details.invType == "INVTYPE_FINGER"
+  end)
+  AddKeyword(SYNDICATOR_L_KEYWORD_FISH, function(details)
+    return details.classID == 7 and details.subClassID == 8 and bit.band(bit.lshift(1, 16 - 1), GetItemFamily(details.itemID) or 0) ~= 0
+  end)
+  AddKeyword(SYNDICATOR_L_KEYWORD_MISCELLANEOUS_ARMOR, function(details)
+    return details.classID == Enum.ItemClass.Armor and details.subClassID == 0
+  end)
+  AddKeyword(SYNDICATOR_L_KEYWORD_MISCELLANEOUS_WEAPON, function(details)
+    return details.classID == Enum.ItemClass.Weapon and details.subClassID == 14
+  end)
+  AddKeyword(SYNDICATOR_L_KEYWORD_USABLE, UsableCheck)
+  AddKeyword(SYNDICATOR_L_KEYWORD_READ, GetTooltipLineCheck(ITEM_READABLE))
+  AddKeyword(SYNDICATOR_L_KEYWORD_CONJURED, GetTooltipLineCheck(ITEM_CONJURED))
+  AddKeyword(SYNDICATOR_L_KEYWORD_QUEST, GetTooltipLineCheck(ITEM_BIND_QUEST, ITEM_STARTS_QUEST))
+  for i = 1, 6 do
+    local text = _G["RESISTANCE" .. i .. "_NAME"]
+    if text then
+      AddKeyword(text:lower(), GetResistanceCheck(text))
+    end
+  end
+  for _, school in pairs({
+    STRING_SCHOOL_PHYSICAL or false, DAMAGE_SCHOOL2 or false, DAMAGE_SCHOOL3 or false, DAMAGE_SCHOOL4 or false,
+    DAMAGE_SCHOOL5 or false, DAMAGE_SCHOOL6 or false, DAMAGE_SCHOOL7 or false,
+  }) do
+    if school then
+      AddKeyword(school:lower(), GetDamageTypeCheck(school))
+    end
+  end
+
   Syndicator.Search.RebuildKeywordList()
 end
 
 function Syndicator.Search.RebuildKeywordList()
+  sortedKeywords = {}
   for key in pairs(KEYWORDS_TO_CHECK) do
     table.insert(sortedKeywords, key)
   end

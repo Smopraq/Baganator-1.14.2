@@ -39,6 +39,7 @@ Syndicator\Tracking\CurrencyTooltipData.lua
 Syndicator\Tracking\Main.lua
 
 Syndicator\Search\Initialize.lua
+Syndicator\Search\Constants.lua
 Syndicator\Search\BaseInfo.lua
 Syndicator\Search\CheckItem.lua
 Syndicator\Search\GetGroupingKey.lua
@@ -61,6 +62,8 @@ Core\Utilities.lua
 Core\SlashCmd.lua
 Core\Main.lua
 
+Skins\Main.lua
+
 Sorting\BagUsageChecks.lua
 Sorting\ItemFields.lua
 Sorting\Order.lua
@@ -78,6 +81,7 @@ Transfers\AddToTrade.lua
 
 UnifiedViews\Utilities.lua
 UnifiedViews\Search.lua
+UnifiedViews\NewItems.lua
 UnifiedViews\ItemButton.lua
 UnifiedViews\ItemButton.xml
 UnifiedViews\ItemButtonDataEvents.lua
@@ -88,6 +92,22 @@ UnifiedViews\Components.xml
 UnifiedViews\Layouts.lua
 UnifiedViews\Layouts.xml
 UnifiedViews\EquipmentSetInfo.lua
+
+CategoryViews\Constants.lua
+CategoryViews\Utilities.lua
+CategoryViews\Initialize.lua
+CategoryViews\CategoryFilter.lua
+CategoryViews\ItemsPreparation.lua
+CategoryViews\CategorySort.lua
+CategoryViews\SpecialisedSplitting.lua
+CategoryViews\CategoryGrouping.lua
+CategoryViews\ComposeCategories.lua
+CategoryViews\Components.lua
+CategoryViews\Components.xml
+CategoryViews\Packing.lua
+CategoryViews\BagLayout.lua
+CategoryViews\Container.lua
+
 UnifiedViews\BankView.lua
 UnifiedViews\BankView.xml
 UnifiedViews\GuildView.lua
@@ -109,6 +129,12 @@ CustomiseDialog\Corners.lua
 CustomiseDialog\Corners.xml
 CustomiseDialog\Main.lua
 CustomiseDialog\Main.xml
+CustomiseDialog\Categories\Json.lua
+CustomiseDialog\Categories\ImportExport.lua
+CustomiseDialog\Categories\Dialog.lua
+CustomiseDialog\Categories\Order.lua
+CustomiseDialog\Categories\Editor.lua
+CustomiseDialog\Categories\Page.lua
 CustomiseDialog\Initialize.lua
 
 API\Main.lua
@@ -119,3 +145,6 @@ API\Sorting.lua
 API\GuildBankSorting.lua
 
 Compatibility\VanillaEngraving.lua
+Compatibility\Lockpicking.lua
+Compatibility\Unusable.lua
+Compatibility\Contexts.lua

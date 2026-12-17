@@ -26,6 +26,7 @@ function Baganator.ItemButtonUtil.UpdateSettings()
   iconSettings = {
     markJunk = Baganator.Config.Get("icon_grey_junk"),
     equipmentSetBorder = Baganator.Config.Get("icon_equipment_set_border"),
+    contextFading = Baganator.Config.Get("icon_context_fading"),
   }
 
   local junkPluginID = Baganator.Config.Get("junk_plugin")
@@ -38,6 +39,36 @@ function Baganator.ItemButtonUtil.UpdateSettings()
         if iconSettings.markJunk and self.BGR.isJunk then
           self.BGR.persistIconGrey = true
           self.icon:SetDesaturated(true)
+        end
+      end
+    end)
+  end
+
+  if Baganator.Config.Get("icon_mark_unusable") then
+    table.insert(itemCallbacks, function(self)
+      if not self.BGR.tooltipInfo then
+        self.BGR.tooltipInfo = self.BGR.tooltipGetter()
+      end
+      if not self.BGR.tooltipInfo then
+        return
+      end
+      if not self.icon.BGRHooked then
+        self.icon.BGRHooked = true
+        local inHook = false
+        hooksecurefunc(self.icon, "SetVertexColor", function()
+          if not inHook and self.BGR and self.BGR.markUnusable then
+            inHook = true
+            self.icon:SetVertexColor(RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b)
+            inHook = false
+          end
+        end)
+      end
+      for _, row in ipairs(self.BGR.tooltipInfo.lines) do
+        if row.leftColor.r == 1 and row.leftColor.g < 0.2 and row.leftColor.b < 0.2 and row.leftText ~= ITEM_DISENCHANT_NOT_DISENCHANTABLE or
+           row.rightColor and row.rightColor.r == 1 and row.rightColor.g < 0.2 and row.rightColor.b < 0.2 then
+          self.BGR.markUnusable = true
+          self.icon:SetVertexColor(RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b)
+          break
         end
       end
     end)
@@ -87,6 +118,12 @@ local function GetInfo(self, cacheData, earlyCallback, finalCallback)
 
   local info = Syndicator.Search.GetBaseInfo(cacheData)
   self.BGR = info
+  info.earlyCallback, info.finalCallback = earlyCallback, finalCallback
+
+  -- Remove the red of an unusable item that was here before
+  if self.icon and self.icon.BGRHooked then
+    self.icon:SetVertexColor(1, 1, 1)
+  end
 
   earlyCallback()
 
@@ -132,6 +169,11 @@ local function GetInfo(self, cacheData, earlyCallback, finalCallback)
       OnCached()
     end)
   end
+end
+
+-- Update the info and icon corners without redrawing the icon
+function Baganator.ItemButtonUtil.ResetCache(self, cacheData)
+  GetInfo(self, cacheData, self.BGR.earlyCallback, self.BGR.finalCallback)
 end
 
 local function SetStaticInfo(self)
@@ -215,14 +257,15 @@ local function AdjustRetailButton(button)
     button.SlotBackground:SetAtlas("bags-item-slot64")
   end
 
-  button.SlotBackground:SetShown(not Baganator.Config.Get(Baganator.Config.Options.EMPTY_SLOT_BACKGROUND))
+  button.SlotBackground:SetShown(not Baganator.Skins.ShouldHideSlots())
 
   ApplyItemDetailSettings(button)
 end
 
 -- Scale button and set visuals as appropriate
 local function AdjustClassicButton(button)
-  if Baganator.Config.Get(Baganator.Config.Options.EMPTY_SLOT_BACKGROUND) then
+  local isSlotDrawn = Baganator.Skins.SkinItemButton(button)
+  if isSlotDrawn or Baganator.Skins.ShouldHideSlots() then
     if not button.BGR or button.BGR.itemLink == nil then
       button.icon:SetTexture(nil)
       button.icon:Hide()
@@ -655,24 +698,9 @@ function BaganatorRetailLiveGuildItemButtonMixin:SetItemFiltered(text)
   SetWidgetsAlpha(self, result)
 end
 
-local function ApplyQualityBorderClassic(self, quality)
-  local color
-
-  if quality and quality >= LE_ITEM_QUALITY_UNCOMMON and BAG_ITEM_QUALITY_COLORS[quality] then
-    color = BAG_ITEM_QUALITY_COLORS[quality]
-  end
-
-  if color then
-    self.IconBorder:Show()
-    self.IconBorder:SetVertexColor(color.r, color.g, color.b)
-  else
-    self.IconBorder:Hide()
-  end
-end
-
 local function ApplyNewItemAnimation(self, quality)
   -- Modified code from Blizzard for classic
-  local isNewItem = C_NewItems.IsNewItem(self:GetParent():GetID(), self:GetID());
+  local isNewItem = Baganator.NewItems:IsNewItem(self:GetParent():GetID(), self:GetID()) and Baganator.Config.Get(Baganator.Config.Options.NEW_ITEMS_FLASHING);
 
   local newItemTexture = self.NewItemTexture;
   local battlepayItemTexture = self.BattlepayItemTexture;
@@ -713,7 +741,7 @@ function BaganatorClassicCachedItemButtonMixin:SetItemDetails(details)
 
   SetItemButtonTexture(self, details.iconTexture or self.emptySlotFilepath);
   SetItemButtonQuality(self, details.quality); -- Doesn't do much
-  ApplyQualityBorderClassic(self, details.quality)
+  Baganator.Skins.SkinItemBorder(self, details.quality, details.itemID)
   SetItemButtonCount(self, details.itemCount);
   SetItemButtonDesaturated(self, false)
 end
@@ -802,6 +830,31 @@ else
   end
 end
 
+-- Whether the item can be sold at the vendor or auction house that is open
+local function GetItemContextMatch(self)
+  local context = addonTable.ItemContext
+  if not (context.Auctioneer or context.Merchant) or not self.BGR or not self.BGR.itemID or
+      not self.BGR.itemLocation or not C_Item.DoesItemExist(self.BGR.itemLocation) then
+    return true
+  end
+
+  if context.Auctioneer then
+    local auctionable = Baganator.CategoryViews.Utilities.IsAuctionable(self.BGR)
+    if auctionable == nil then -- Missing item/spell data
+      local BGR = self.BGR
+      C_Timer.After(0.1, function()
+        if self.BGR == BGR and self:IsVisible() then
+          self:UpdateItemContextMatching()
+        end
+      end)
+      return false
+    end
+    return auctionable
+  else
+    return not self.BGR.hasNoValue
+  end
+end
+
 BaganatorClassicLiveContainerItemButtonMixin = {}
 
 -- Alter the item button so that the tooltip works both on bag items and bank
@@ -817,9 +870,47 @@ function BaganatorClassicLiveContainerItemButtonMixin:MyOnLoad()
     end
   end)
 
+  -- Used to update a lockbox after picking it, and the number of charges left on
+  -- an item
+  self:HookScript("PreClick", function(_, mouseButton)
+    if not self.BGR or not self.BGR.itemID or IsModifierKeyDown() then
+      return
+    end
+    if SpellCanTargetItem() or SpellCanTargetItemID() then
+      Baganator.CallbackRegistry:TriggerEvent("ItemSpellTargeted", self.BGR.itemID)
+    elseif mouseButton == "RightButton" and GetItemSpell(self.BGR.itemID) then
+      Baganator.CallbackRegistry:TriggerEvent("ItemSpellUsed", self.BGR.itemID)
+    end
+  end)
+
   self:SetScript("OnEnter", self.OnEnter)
   self:SetScript("OnLeave", self.OnLeave)
   self.UpdateTooltip = self.OnEnter
+
+  self.ItemContextOverlay = self:CreateTexture(nil, "OVERLAY")
+  self.ItemContextOverlay:SetColorTexture(0, 0, 0, 0.8)
+  self.ItemContextOverlay:SetAllPoints()
+  self.ItemContextOverlay:Hide()
+
+  self:HookScript("OnShow", function()
+    Baganator.CallbackRegistry:RegisterCallback("ItemContextChanged", self.UpdateItemContextMatching, self)
+    self:UpdateItemContextMatching()
+  end)
+  self:HookScript("OnHide", function()
+    Baganator.CallbackRegistry:UnregisterCallback("ItemContextChanged", self)
+  end)
+end
+
+function BaganatorClassicLiveContainerItemButtonMixin:UpdateItemContextMatching()
+  if not self.widgetContainer then -- Not set up yet
+    return
+  end
+  local result = not iconSettings.contextFading or GetItemContextMatch(self)
+  if self.BGR then
+    self.BGR.contextMatch = result
+  end
+  self.ItemContextOverlay:SetShown(not result)
+  SetWidgetsAlpha(self, result and not self.searchOverlay:IsShown())
 end
 
 function BaganatorClassicLiveContainerItemButtonMixin:GetInventorySlot()
@@ -827,10 +918,7 @@ function BaganatorClassicLiveContainerItemButtonMixin:GetInventorySlot()
 end
 
 function BaganatorClassicLiveContainerItemButtonMixin:OnEnter()
-  if (self.flashAnim:IsPlaying() or self.newitemglowAnim:IsPlaying()) then
-    self.flashAnim:Stop();
-    self.newitemglowAnim:Stop();
-  end
+  self:ClearNewItem()
 
   if self:GetParent():GetID() == -1 then
     BankFrameItemButton_OnEnter(self)
@@ -874,7 +962,7 @@ function BaganatorClassicLiveContainerItemButtonMixin:SetItemDetails(cacheData)
   end
 
   local texture = cacheData.iconTexture or (info and info.iconFileID);
-  local itemCount = info and info.stackCount;
+  local itemCount = info and (cacheData.mergedCount or info.stackCount); -- mergedCount: several stacks shown as one in the category view
   local locked = info and info.isLocked;
   local quality = cacheData.quality or (info and info.quality);
   local readable = info and info.isReadable;
@@ -884,7 +972,7 @@ function BaganatorClassicLiveContainerItemButtonMixin:SetItemDetails(cacheData)
 
   SetItemButtonTexture(self, texture or self.emptySlotFilepath);
   SetItemButtonQuality(self, quality, itemID);
-  ApplyQualityBorderClassic(self, quality)
+  Baganator.Skins.SkinItemBorder(self, quality, cacheData.itemID)
   ApplyNewItemAnimation(self, quality)
   SetItemButtonCount(self, itemCount);
   SetItemButtonDesaturated(self, locked);
@@ -909,6 +997,7 @@ function BaganatorClassicLiveContainerItemButtonMixin:SetItemDetails(cacheData)
   end
 
   self.searchOverlay:SetShown(false);
+  self.ItemContextOverlay:Hide()
   SetWidgetsAlpha(self, true)
 
   GetInfo(self, cacheData, function()
@@ -922,7 +1011,8 @@ function BaganatorClassicLiveContainerItemButtonMixin:SetItemDetails(cacheData)
         end
       end)
     end
-    self.BGR.setInfo = Baganator.UnifiedViews.GetEquipmentSetInfo(ItemLocation:CreateFromBagAndSlot(self:GetParent():GetID(), self:GetID()), self.BGR.itemLink)
+    self.BGR.itemLocation = ItemLocation:CreateFromBagAndSlot(self:GetParent():GetID(), self:GetID())
+    self.BGR.setInfo = Baganator.UnifiedViews.GetEquipmentSetInfo(self.BGR.itemLocation, self.BGR.itemLink)
 
     if C_Engraving and C_Engraving.IsEngravingEnabled() then
       self.BGR.isEngravable = false
@@ -942,6 +1032,7 @@ function BaganatorClassicLiveContainerItemButtonMixin:SetItemDetails(cacheData)
     self.BGR.hasNoValue = noValue
   end, function()
     self:BGRUpdateQuests()
+    self:UpdateItemContextMatching()
   end)
 end
 
@@ -953,8 +1044,13 @@ function BaganatorClassicLiveContainerItemButtonMixin:BGRSetHighlight(isHighligh
   SetHighlightItemButton(self, isHighlighted)
 end
 
+-- For when only the setting changed
+function BaganatorClassicLiveContainerItemButtonMixin:UpdateNewItemGlow()
+  ApplyNewItemAnimation(self, self.BGR.quality)
+end
+
 function BaganatorClassicLiveContainerItemButtonMixin:ClearNewItem()
-  C_NewItems.RemoveNewItem(self:GetParent():GetID(), self:GetID())
+  Baganator.NewItems:ClearNewItem(self:GetParent():GetID(), self:GetID())
   self.NewItemTexture:Hide();
   if (self.flashAnim:IsPlaying() or self.newitemglowAnim:IsPlaying()) then
     self.flashAnim:Stop();
@@ -971,7 +1067,7 @@ function BaganatorClassicLiveContainerItemButtonMixin:SetItemFiltered(text)
     self.BGR.matchesSearch = result
   end
   self.searchOverlay:SetShown(not result)
-  SetWidgetsAlpha(self, result)
+  SetWidgetsAlpha(self, result and not self.ItemContextOverlay:IsShown())
 end
 
 BaganatorClassicLiveGuildItemButtonMixin = {}
@@ -1057,7 +1153,7 @@ function BaganatorClassicLiveGuildItemButtonMixin:SetItemDetails(cacheData, tabI
   SetItemButtonTexture(self, texture or self.emptySlotFilepath);
   SetItemButtonCount(self, itemCount);
   SetItemButtonDesaturated(self, locked);
-  ApplyQualityBorderClassic(self, quality)
+  Baganator.Skins.SkinItemBorder(self, quality, cacheData.itemID)
 
   if GameTooltip:IsOwned(self) then
     GameTooltip:Hide()

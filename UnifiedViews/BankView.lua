@@ -25,6 +25,17 @@ function BaganatorBankViewMixin:OnLoad()
     "PLAYER_REGEN_ENABLED",
   })
 
+  self.CategoryContainer:Setup(
+    "bank", Syndicator.Constants.AllBankIndexes, -1, Baganator.Config.Options.BANK_VIEW_WIDTH, self.unallocatedItemButtonPool,
+    function() return self.isLive == true end,
+    function(getMatches) self:RemoveSearchMatches(function() end, getMatches) end,
+    function() self:UpdateForCharacter(self.lastCharacter, self.isLive) end
+  )
+
+  for _, button in ipairs({self.CustomiseButton, self.SortButton, self.TransferButton, self.ToggleBagSlotsButton, self.SavedSearchesButton}) do
+    Baganator.Skins.AddButton(button)
+  end
+
   Baganator.Utilities.AddBagSortManager(self) -- self.sortManager
   Baganator.Utilities.AddBagTransferManager(self) -- self.transferManager
 
@@ -54,6 +65,7 @@ function BaganatorBankViewMixin:OnLoad()
     for _, layout in ipairs(self.Layouts) do
       layout:RequestContentRefresh()
     end
+    self.CategoryContainer:RequestContentRefresh()
     if self:IsVisible() and self.lastCharacter ~= nil then
       self:UpdateForCharacter(self.lastCharacter, self.isLive)
     end
@@ -71,6 +83,7 @@ function BaganatorBankViewMixin:OnLoad()
       for _, layout in ipairs(self.Layouts) do
         layout:InformSettingChanged(settingName)
       end
+      self.CategoryContainer:InformSettingChanged(settingName)
       if self:IsShown() then
         self:UpdateForCharacter(self.lastCharacter, self.isLive)
       end
@@ -226,7 +239,9 @@ function BaganatorBankViewMixin:ApplySearch(text)
     return
   end
 
-  if self.BankLive:IsShown() then
+  if self.CategoryContainer:IsShown() then
+    self.CategoryContainer:ApplySearch(text)
+  elseif self.BankLive:IsShown() then
     self.BankLive:ApplySearch(text)
     for _, layouts in ipairs(self.CollapsingBankBags) do
       layouts.live:ApplySearch(text)
@@ -289,8 +304,9 @@ function BaganatorBankViewMixin:UpdateBagSlots()
     for index, bb in ipairs(self.cachedBankBagSlots) do
       local details = CopyTable(containerInfo.bank[index] or {})
       details.itemCount = Baganator.Utilities.CountEmptySlots(Syndicator.API.GetCharacter(self.lastCharacter).bank[index + 1])
+      bb:UpdateTextures()
       bb:SetItemDetails(details)
-      if not details.iconTexture and not Baganator.Config.Get(Baganator.Config.Options.EMPTY_SLOT_BACKGROUND) then
+      if not details.iconTexture and not Baganator.Skins.ShouldHideSlots() then
         local _, texture = GetInventorySlotInfo("Bag1")
         SetItemButtonTexture(bb, texture)
       end
@@ -334,6 +350,41 @@ function BaganatorBankViewMixin:SetLiveCharacter(character)
   self.liveCharacter = character
 end
 
+function BaganatorBankViewMixin:IsCategoryView()
+  return Baganator.Config.Get(Baganator.Config.Options.BANK_VIEW_TYPE) == "category"
+end
+
+-- Show items by category in place of the normal item grid
+function BaganatorBankViewMixin:ShowCategories(character, isLive)
+  if self.BankLive:IsShown() or self.BankCached:IsShown() or not self.CategoryContainer:IsShown() then
+    self.BankLive:Hide()
+    self.BankLive:Deallocate()
+    self.BankCached:Hide()
+    for _, layouts in ipairs(self.CollapsingBankBags) do
+      layouts.live:Hide()
+      layouts.live:Deallocate()
+      layouts.cached:Hide()
+      layouts.divider:Hide()
+      layouts.button:Hide()
+    end
+  end
+
+  local anySlots = false
+  for _, bag in ipairs(Syndicator.API.GetCharacter(character).bank) do
+    anySlots = anySlots or #bag > 0
+  end
+
+  self.CategoryContainer:ShowCharacter(character, isLive, function()
+    self:FinishLayout(character, self.CategoryContainer, {}, not anySlots)
+    self.categoryLayoutDone = true
+  end)
+  -- Still waiting for item data, so there are no sizes to use yet
+  if not self.categoryLayoutDone then
+    self.CategoryContainer:SetSize(Baganator.CategoryViews.Utilities.GetMinWidth(Baganator.Config.Get(Baganator.Config.Options.BANK_VIEW_WIDTH)), 200)
+    self:FinishLayout(character, self.CategoryContainer, {}, not anySlots)
+  end
+end
+
 function BaganatorBankViewMixin:UpdateForCharacter(character, isLive, updatedBags)
   updatedBags = updatedBags or {bags = {}, bank = {}}
   Baganator.Utilities.ApplyVisuals(self)
@@ -341,8 +392,20 @@ function BaganatorBankViewMixin:UpdateForCharacter(character, isLive, updatedBag
   self.lastCharacter = character
   self.isLive = isLive
 
-  self:AllocateBankBags(character)
+  if not self:IsCategoryView() then
+    self:AllocateBankBags(character)
+  end
   self:UpdateBagSlots()
+
+  if self:IsCategoryView() then
+    self.SortButton:SetShown(self.isLive and Baganator.Utilities.ShouldShowSortButton())
+    self:UpdateTransferButton()
+    self:NotifyBagUpdate(updatedBags)
+    self:ShowCategories(character, self.isLive)
+    return
+  end
+  self.CategoryContainer:Deactivate()
+  self.categoryLayoutDone = false
 
   self.BankLive:SetShown(self.isLive)
   self.BankCached:SetShown(not self.isLive)
@@ -379,6 +442,11 @@ function BaganatorBankViewMixin:UpdateForCharacter(character, isLive, updatedBag
     layout:ShowCharacter(character, "bank", Syndicator.Constants.AllBankIndexes, self.CollapsingBankBags[index].indexesToUse, bankWidth)
   end
 
+  self:FinishLayout(character, activeBank, activeBankBagCollapsibles, #activeBank.buttons == 0)
+end
+
+-- Size the window and place everything around the items
+function BaganatorBankViewMixin:FinishLayout(character, activeBank, activeBankBagCollapsibles, isMissing)
   local characterData = Syndicator.API.GetCharacter(character)
   if not characterData then
     self:SetTitle("")
@@ -386,8 +454,11 @@ function BaganatorBankViewMixin:UpdateForCharacter(character, isLive, updatedBag
     self:SetTitle(BAGANATOR_L_XS_BANK:format(characterData.details.character))
   end
 
-  self.BankMissingHint:SetShown(#activeBank.buttons == 0)
-  self.SearchBox:SetShown(#activeBank.buttons ~= 0)
+  self.BankMissingHint:SetShown(isMissing)
+  local showSearch = Baganator.Config.Get(Baganator.Config.Options.SHOW_SEARCH_BOX)
+  local searchSpacing = (showSearch or isMissing) and 25 or 0
+  self.SearchBox:SetShown(showSearch and not isMissing)
+  self.SavedSearchesButton:SetShown(showSearch and not isMissing)
 
   if self.BankMissingHint:IsShown() then
     self.BankMissingHint:SetText(BAGANATOR_L_BANK_DATA_MISSING_HINT:format(characterData.details.character))
@@ -402,7 +473,7 @@ function BaganatorBankViewMixin:UpdateForCharacter(character, isLive, updatedBag
 
   -- Copied from UnifiedViews/BagView.lua
   local sideSpacing, topSpacing = 13, 14
-  if Baganator.Config.Get(Baganator.Config.Options.REDUCE_SPACING) then
+  if Baganator.UnifiedViews.IsCompact() then
     sideSpacing = 8
     topSpacing = 7
   end
@@ -460,15 +531,21 @@ function BaganatorBankViewMixin:UpdateForCharacter(character, isLive, updatedBag
 
   self:UpdateAllButtons()
 
+  -- The borders of the skins are inside the window
+  local isSkinned = Baganator.Skins.IsActive()
+  self.ToggleBagSlotsButton:SetPoint("TOPLEFT", isSkinned and 1.5 or 5, isSkinned and -1 or 0)
+
   activeBank:ClearAllPoints()
-  activeBank:SetPoint("TOPLEFT", sideSpacing + Baganator.Constants.ButtonFrameOffset - 2, -50)
+  activeBank:SetPoint("TOPLEFT", sideSpacing + Baganator.Constants.ButtonFrameOffset - 2, -25 - searchSpacing)
   self.SearchBox:ClearAllPoints()
-  self.SearchBox:SetPoint("RIGHT", -sideSpacing, 0, 0)
+  self.SearchBox:SetPoint("RIGHT", -sideSpacing - 36, 0)
   self.SearchBox:SetPoint("BOTTOMLEFT", activeBank, "TOPLEFT", 5, 3)
+  self.SavedSearchesButton:ClearAllPoints()
+  self.SavedSearchesButton:SetPoint("LEFT", self.SearchBox, "RIGHT", 3, 0)
 
   self:SetSize(
     activeBank:GetWidth() + sideSpacing * 2 + Baganator.Constants.ButtonFrameOffset - 2,
-    bankHeight + 54
+    bankHeight + 29 + searchSpacing
   )
 end
 
@@ -491,6 +568,7 @@ function BaganatorBankViewMixin:UpdateAllButtons()
 end
 
 function BaganatorBankViewMixin:NotifyBagUpdate(updatedBags)
+  self.CategoryContainer:MarkBagsPending(updatedBags)
   self.BankLive:MarkBagsPending("bank", updatedBags)
 
   for _, bagGroup in ipairs(self.CollapsingBankBags) do
@@ -562,11 +640,19 @@ function BaganatorBankViewMixin:CombineStacksAndSort(isReverse)
   end
 end
 
-function BaganatorBankViewMixin:RemoveSearchMatches(callback)
+-- getMatches: optional, function returning the items to use instead of those
+-- matching the search
+function BaganatorBankViewMixin:RemoveSearchMatches(callback, getMatches)
   local matches = {}
-  tAppendAll(matches, self.BankLive.SearchMonitor:GetMatches())
-  for _, layouts in ipairs(self.CollapsingBankBags) do
-    tAppendAll(matches, layouts.live.SearchMonitor:GetMatches())
+  if getMatches then
+    matches = getMatches()
+  elseif self.CategoryContainer:IsShown() then
+    matches = self.CategoryContainer:GetSearchMatches()
+  else
+    tAppendAll(matches, self.BankLive.SearchMonitor:GetMatches())
+    for _, layouts in ipairs(self.CollapsingBankBags) do
+      tAppendAll(matches, layouts.live.SearchMonitor:GetMatches())
+    end
   end
 
   local emptyBagSlots = Baganator.Transfers.GetEmptyBagsSlots(Syndicator.API.GetCharacter(self.liveCharacter).bags, Syndicator.Constants.AllBagIndexes)
@@ -574,7 +660,7 @@ function BaganatorBankViewMixin:RemoveSearchMatches(callback)
   local status = Baganator.Transfers.FromBagsToBags(matches, Syndicator.Constants.AllBagIndexes, emptyBagSlots)
 
   self.transferManager:Apply(status, {"BagCacheUpdate"}, function()
-    self:RemoveSearchMatches(callback)
+    self:RemoveSearchMatches(callback, getMatches)
   end, function()
     callback()
   end)

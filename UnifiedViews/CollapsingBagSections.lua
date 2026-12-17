@@ -150,11 +150,12 @@ function Baganator.UnifiedViews.SetupCollapsingBagSection(layouts, info, bagIDs)
 
     GameTooltip:Hide()
   end)
+  Baganator.Skins.AddButtonHover(layouts.button) -- The new scripts replaced it
 end
 
 function Baganator.UnifiedViews.ArrangeCollapsibles(activeCollapsibles, originBag, originCollapsibles)
   local topSpacing, dividerOffset, endPadding = 14, 2, 0
-  if Baganator.Config.Get(Baganator.Config.Options.REDUCE_SPACING) then
+  if Baganator.UnifiedViews.IsCompact() then
     topSpacing = 7
     dividerOffset = 1
     endPadding = 3

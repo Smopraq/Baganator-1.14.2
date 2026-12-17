@@ -1,0 +1,40 @@
+<Ui>
+  <Button name="BaganatorCategoryViewsCategoryButtonTemplate" virtual="true" mixin="BaganatorCategoryViewsCategoryButtonMixin" text=" ">
+    <NormalFont style="GameFontNormal"/>
+    <Scripts>
+      <OnLoad method="OnLoad"/>
+      <OnClick method="OnClick"/>
+      <OnEnter method="OnEnter"/>
+      <OnLeave method="OnLeave"/>
+    </Scripts>
+  </Button>
+
+  <Button name="BaganatorCategoryViewsSectionButtonTemplate" virtual="true" mixin="BaganatorCategoryViewsSectionButtonMixin" text=" ">
+    <Size y="20"/>
+    <Layers>
+      <Layer level="ARTWORK">
+        <Texture parentKey="arrow" file="Interface\AddOns\Baganator\Assets\arrow">
+          <Size x="14" y="14"/>
+          <Anchors>
+            <Anchor point="LEFT"/>
+          </Anchors>
+        </Texture>
+      </Layer>
+    </Layers>
+    <Animations>
+      <AnimationGroup parentKey="fadeAnimation" looping="REPEAT">
+        <Alpha fromAlpha="1" toAlpha="0.4" duration="0.5" order="1" smoothing="IN_OUT"/>
+        <Alpha fromAlpha="0.4" toAlpha="1" duration="0.5" order="2" smoothing="IN_OUT"/>
+      </AnimationGroup>
+    </Animations>
+    <NormalFont style="GameFontNormalMed2"/>
+    <Scripts>
+      <OnLoad method="OnLoad"/>
+      <OnClick method="OnClick"/>
+      <OnEnter method="OnEnter"/>
+      <OnLeave method="OnLeave"/>
+      <OnShow method="OnShow"/>
+      <OnHide method="OnHide"/>
+    </Scripts>
+  </Button>
+</Ui>

@@ -105,8 +105,13 @@ function Baganator.Sorting.AddSortKeys(list)
       end
 
       item.priority = PriorityMap[item.itemID] and 1 or 1000
-      item.classID, item.subClassID = select(6, GetItemInfoInstant(linkToCheck))
-      item.invSlotID = C_Item.GetItemInventoryTypeByID(item.itemID)
+      if item.classID == nil then -- Already set for the category view
+        item.classID, item.subClassID = select(6, GetItemInfoInstant(linkToCheck))
+      end
+      if not item.classID then -- Item unknown to the client
+        item.classID, item.subClassID = -1, -1
+      end
+      item.invSlotID = C_Item.GetItemInventoryTypeByID(item.itemID) or -1
       item.index = index
       if item.itemID == Baganator.Constants.BattlePetCageID then
         local speciesID = tonumber(item.itemLink:match("battlepet:(%d+)"))
@@ -118,7 +123,7 @@ function Baganator.Sorting.AddSortKeys(list)
   end
 end
 
-function Baganator.Sorting.OrderOneListOffline(list)
+function Baganator.Sorting.OrderOneListOffline(list, sortMethod)
   local start = debugprofilestop()
 
   if Baganator.Config.Get(Baganator.Config.Options.DEBUG_TIMERS) then
@@ -129,7 +134,7 @@ function Baganator.Sorting.OrderOneListOffline(list)
 
   list = tFilter(list, function(a) return a.itemLink ~= nil end, true)
 
-  local sortKeys = allSortKeys[Baganator.Config.Get("sort_method")]
+  local sortKeys = allSortKeys[sortMethod or Baganator.Config.Get("sort_method")]
 
   local incomplete = false
   if reverse then

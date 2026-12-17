@@ -252,6 +252,8 @@ local function HideDefaultBank()
 end
 
 function Baganator.UnifiedViews.Initialize()
+  Baganator.UnifiedViews.InitializeNewItems() -- Before the views, they use Baganator.NewItems
+
   -- Use xpcall to so that if Blizzard reworks a component the rest of the
   -- other component initialisations won't fail
 

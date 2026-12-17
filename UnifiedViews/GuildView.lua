@@ -78,7 +78,7 @@ function BaganatorGuildViewMixin:OnLoad()
     if not self.lastGuild then
       return
     end
-    if tIndexOf(Baganator.Config.VisualsFrameOnlySettings, settingName) ~= nil then
+    if tIndexOf(Baganator.Config.VisualsFrameOnlySettings, settingName) ~= nil or settingName == Baganator.Config.Options.CURRENT_SKIN then
       if self:IsVisible() then
         Baganator.Utilities.ApplyVisuals(self)
       end
@@ -271,7 +271,7 @@ end
 
 function BaganatorGuildViewMixin:UpdateTabs(guildData)
   local tabScaleFactor = 37
-  if Baganator.Config.Get(Baganator.Config.Options.REDUCE_SPACING) then
+  if Baganator.UnifiedViews.IsCompact() then
     tabScaleFactor = 40
   end
   local tabScale = math.min(1, Baganator.Config.Get(Baganator.Config.Options.BAG_ICON_SIZE) / tabScaleFactor)
@@ -450,7 +450,7 @@ function BaganatorGuildViewMixin:UpdateForGuild(guild, isLive)
   end
 
   local sideSpacing = 13
-  if Baganator.Config.Get(Baganator.Config.Options.REDUCE_SPACING) then
+  if Baganator.UnifiedViews.IsCompact() then
     sideSpacing = 8
   end
 
@@ -640,7 +640,7 @@ function BaganatorGuildLogsTemplateMixin:OnLoad()
   ScrollUtil.RegisterScrollBoxWithScrollBar(self.TextContainer:GetScrollBox(), self.ScrollBar)
 
   Baganator.CallbackRegistry:RegisterCallback("SettingChanged",  function(_, settingName)
-    if tIndexOf(Baganator.Config.VisualsFrameOnlySettings, settingName) ~= nil then
+    if tIndexOf(Baganator.Config.VisualsFrameOnlySettings, settingName) ~= nil or settingName == Baganator.Config.Options.CURRENT_SKIN then
       if self:IsVisible() then
         Baganator.Utilities.ApplyVisuals(self)
       end
@@ -778,7 +778,7 @@ function BaganatorGuildTabTextTemplateMixin:OnLoad()
   self.TextContainer:GetEditBox():SetMaxLetters(500)
 
   Baganator.CallbackRegistry:RegisterCallback("SettingChanged",  function(_, settingName)
-    if tIndexOf(Baganator.Config.VisualsFrameOnlySettings, settingName) ~= nil then
+    if tIndexOf(Baganator.Config.VisualsFrameOnlySettings, settingName) ~= nil or settingName == Baganator.Config.Options.CURRENT_SKIN then
       if self:IsVisible() then
         Baganator.Utilities.ApplyVisuals(self)
       end

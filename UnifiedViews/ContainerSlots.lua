@@ -32,7 +32,7 @@ function BaganatorRetailBagSlotButtonMixin:Init()
   local inventorySlot = GetBagInventorySlot(self)
   local texture = GetInventoryItemTexture("player", inventorySlot)
 
-  if texture == nil and not Baganator.Config.Get(Baganator.Config.Options.EMPTY_SLOT_BACKGROUND) then
+  if texture == nil and not Baganator.Skins.ShouldHideSlots() then
     texture = select(2, GetInventorySlotInfo("Bag1"))
   end
 
@@ -75,6 +75,11 @@ function BaganatorRetailBagSlotButtonMixin:OnLeave()
   HideBagSlotTooltip(self)
 end
 
+local function SetClassicBagQuality(self, quality)
+  SetItemButtonQuality(self, quality)
+  Baganator.Skins.SkinBagSlot(self, quality)
+end
+
 BaganatorClassicBagSlotButtonMixin = {}
 
 function BaganatorClassicBagSlotButtonMixin:Init()
@@ -87,7 +92,7 @@ function BaganatorClassicBagSlotButtonMixin:Init()
 
   local texture = GetInventoryItemTexture("player", inventorySlot)
 
-  if texture == nil and not Baganator.Config.Get(Baganator.Config.Options.EMPTY_SLOT_BACKGROUND) then
+  if texture == nil and not Baganator.Skins.ShouldHideSlots() then
     texture = select(2, GetInventorySlotInfo("Bag1"))
   end
 
@@ -95,10 +100,10 @@ function BaganatorClassicBagSlotButtonMixin:Init()
   local itemID = GetInventoryItemID("player", inventorySlot)
   if itemID ~= nil then
     Item:CreateFromItemID(itemID):ContinueOnItemLoad(function()
-      SetItemButtonQuality(self, GetInventoryItemQuality("player", inventorySlot))
+      SetClassicBagQuality(self, GetInventoryItemQuality("player", inventorySlot))
     end)
   end
-  SetItemButtonQuality(self, GetInventoryItemQuality("player", inventorySlot))
+  SetClassicBagQuality(self, GetInventoryItemQuality("player", inventorySlot))
 end
 
 function BaganatorClassicBagSlotButtonMixin:OnClick()
@@ -247,7 +252,7 @@ function BaganatorClassicBankButtonMixin:Init()
 
   local _, texture = GetInventorySlotInfo("Bag1")
   SetItemButtonTexture(self, texture)
-  SetItemButtonQuality(self, nil)
+  SetClassicBagQuality(self, nil)
   if self:GetID() > GetNumBankSlots() then
     SetItemButtonTextureVertexColor(self, 1.0,0.1,0.1)
     return
@@ -259,9 +264,9 @@ function BaganatorClassicBankButtonMixin:Init()
     return
   end
   SetItemButtonTexture(self, info.iconFileID)
-  SetItemButtonQuality(self, info.quality)
+  SetClassicBagQuality(self, info.quality)
   Item:CreateFromItemID(info.itemID):ContinueOnItemLoad(function()
-    SetItemButtonQuality(self, C_Item.GetItemQualityByID(info.itemID))
+    SetClassicBagQuality(self, C_Item.GetItemQualityByID(info.itemID))
   end)
 end
 

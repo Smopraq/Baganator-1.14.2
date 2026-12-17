@@ -5,10 +5,8 @@ Baganator.Config.Options = {
   BANK_VIEW_WIDTH = "bank_view_width",
   GUILD_VIEW_WIDTH = "guild_view_width",
   BAG_ICON_SIZE = "bag_icon_size",
-  VIEW_ALPHA = "view_alpha",
   LOCK_FRAMES = "lock_frames",
-  NO_FRAME_BORDERS = "no_frame_borders",
-  EMPTY_SLOT_BACKGROUND = "empty_slot_background",
+  CURRENT_SKIN = "current_skin",
   SHOW_REAGENTS = "show_reagents",
   HIDE_SPECIAL_CONTAINER = "hide_special_container",
   SHOW_SORT_BUTTON = "show_sort_button_2",
@@ -23,7 +21,11 @@ Baganator.Config.Options = {
   SHOW_RECENTS_TABS = "show_recents_tabs_main_view",
   AUTO_SORT_ON_OPEN = "auto_sort_on_open",
   BAG_EMPTY_SPACE_AT_TOP = "bag_empty_space_at_top",
-  REDUCE_SPACING = "reduce_spacing",
+  LAYOUT = "layout",
+  ITEM_BORDERS = "item_borders",
+  LOOK_APPLIED = "look_applied",
+  SHOW_SEARCH_BOX = "show_search_box",
+  SAVED_SEARCHES = "saved_searches",
   SHOW_CHARACTER_RACE_ICONS = "show_character_race_icons",
 
   RECENT_CHARACTERS_MAIN_VIEW = "recent_characters_main_view",
@@ -48,6 +50,9 @@ Baganator.Config.Options = {
   ICON_BOTTOM_RIGHT_CORNER_ARRAY = "icon_bottom_right_corner_array",
   ICON_CORNERS_AUTO_INSERT_APPLIED = "icon_corners_auto_insert_applied",
   ICON_GREY_JUNK = "icon_grey_junk",
+  ICON_MARK_UNUSABLE = "icon_mark_unusable",
+  ICON_CONTEXT_FADING = "icon_context_fading",
+  NEW_ITEMS_FLASHING = "new_items_flashing",
   ICON_EQUIPMENT_SET_BORDER = "icon_equipment_set_border",
   ICON_FLASH_SIMILAR_ALT = "icon_flash_similar_alt",
 
@@ -71,6 +76,23 @@ Baganator.Config.Options = {
   ENABLE_GUILD_VIEW = "enable_guild_view",
 
   GUILD_BANK_SORT_METHOD = "guild_bank_sort_method",
+
+  BAG_VIEW_TYPE = "bag_view_type",
+  BANK_VIEW_TYPE = "bank_view_type",
+  CATEGORY_SORT_METHOD = "category_sort_method",
+  CUSTOM_CATEGORIES = "custom_categories",
+  CATEGORY_MODIFICATIONS = "category_modifications",
+  CATEGORY_SECTIONS = "category_sections",
+  CATEGORY_DISPLAY_ORDER = "category_display_order",
+  CATEGORY_HIDDEN = "category_hidden",
+  CATEGORY_DEFAULT_IMPORT = "category_default_import",
+  RECENT_TIMEOUT = "recent_timeout",
+  RECENT_INCLUDE_OWNED = "recent_include_owned",
+  CATEGORY_SECTION_TOGGLED = "category_section_toggled",
+  CATEGORY_HORIZONTAL_SPACING = "category_horizontal_spacing_2",
+  CATEGORY_ITEM_GROUPING = "category_item_grouping",
+  CATEGORY_GROUP_EMPTY_SLOTS = "category_group_empty_slots",
+  ADD_TO_CATEGORY_BUTTONS = "add_to_category_buttons_2",
 }
 
 Baganator.Config.Defaults = {
@@ -78,10 +100,8 @@ Baganator.Config.Defaults = {
   [Baganator.Config.Options.BANK_VIEW_WIDTH] = Baganator.Constants.IsRetail and 24 or 18,
   [Baganator.Config.Options.GUILD_VIEW_WIDTH] = 14,
   [Baganator.Config.Options.BAG_ICON_SIZE] = 37,
-  [Baganator.Config.Options.VIEW_ALPHA] = 1,
   [Baganator.Config.Options.LOCK_FRAMES] = false,
-  [Baganator.Config.Options.NO_FRAME_BORDERS] = false,
-  [Baganator.Config.Options.EMPTY_SLOT_BACKGROUND] = false,
+  [Baganator.Config.Options.CURRENT_SKIN] = "clean",
   [Baganator.Config.Options.SHOW_REAGENTS] = true,
   [Baganator.Config.Options.HIDE_SPECIAL_CONTAINER] = {},
   [Baganator.Config.Options.SHOW_SORT_BUTTON] = true,
@@ -112,13 +132,20 @@ Baganator.Config.Defaults = {
   [Baganator.Config.Options.ICON_BOTTOM_RIGHT_CORNER_ARRAY] = {"quantity"},
   [Baganator.Config.Options.ICON_CORNERS_AUTO_INSERT_APPLIED] = {},
   [Baganator.Config.Options.ICON_GREY_JUNK] = false,
+  [Baganator.Config.Options.ICON_MARK_UNUSABLE] = false,
+  [Baganator.Config.Options.ICON_CONTEXT_FADING] = true,
+  [Baganator.Config.Options.NEW_ITEMS_FLASHING] = true,
   [Baganator.Config.Options.ICON_EQUIPMENT_SET_BORDER] = true,
   [Baganator.Config.Options.AUTO_OPEN] = {},
   [Baganator.Config.Options.MAIN_VIEW_SHOW_BAG_SLOTS] = true,
   [Baganator.Config.Options.BANK_ONLY_VIEW_SHOW_BAG_SLOTS] = true,
   [Baganator.Config.Options.SHOW_BUTTONS_ON_ALT] = false,
   [Baganator.Config.Options.BAG_EMPTY_SPACE_AT_TOP] = false,
-  [Baganator.Config.Options.REDUCE_SPACING] = false,
+  [Baganator.Config.Options.LAYOUT] = "compact", -- or "normal", "grid"
+  [Baganator.Config.Options.ITEM_BORDERS] = "soft", -- or "thin", "strong"
+  [Baganator.Config.Options.LOOK_APPLIED] = true,
+  [Baganator.Config.Options.SHOW_SEARCH_BOX] = true,
+  [Baganator.Config.Options.SAVED_SEARCHES] = {},
   [Baganator.Config.Options.SORT_METHOD] = "type",
   [Baganator.Config.Options.REVERSE_GROUPS_SORT_ORDER] = false,
   [Baganator.Config.Options.SORT_START_AT_BOTTOM] = false,
@@ -138,6 +165,23 @@ Baganator.Config.Defaults = {
   [Baganator.Config.Options.ENABLE_GUILD_VIEW] = true,
 
   [Baganator.Config.Options.GUILD_BANK_SORT_METHOD] = "unset",
+
+  [Baganator.Config.Options.BAG_VIEW_TYPE] = "single",
+  [Baganator.Config.Options.BANK_VIEW_TYPE] = "single",
+  [Baganator.Config.Options.CATEGORY_SORT_METHOD] = "type",
+  [Baganator.Config.Options.CUSTOM_CATEGORIES] = {},
+  [Baganator.Config.Options.CATEGORY_MODIFICATIONS] = {},
+  [Baganator.Config.Options.CATEGORY_SECTIONS] = {},
+  [Baganator.Config.Options.CATEGORY_DISPLAY_ORDER] = {},
+  [Baganator.Config.Options.CATEGORY_HIDDEN] = {},
+  [Baganator.Config.Options.CATEGORY_DEFAULT_IMPORT] = 0,
+  [Baganator.Config.Options.RECENT_TIMEOUT] = 15,
+  [Baganator.Config.Options.RECENT_INCLUDE_OWNED] = false,
+  [Baganator.Config.Options.CATEGORY_SECTION_TOGGLED] = {},
+  [Baganator.Config.Options.CATEGORY_HORIZONTAL_SPACING] = 0.30,
+  [Baganator.Config.Options.CATEGORY_ITEM_GROUPING] = true,
+  [Baganator.Config.Options.CATEGORY_GROUP_EMPTY_SLOTS] = true,
+  [Baganator.Config.Options.ADD_TO_CATEGORY_BUTTONS] = "drag",
 }
 
 Baganator.Config.IsCharacterSpecific = {
@@ -145,14 +189,11 @@ Baganator.Config.IsCharacterSpecific = {
   [Baganator.Config.Options.SORT_IGNORE_BANK_SLOTS_COUNT] = true,
 }
 
-Baganator.Config.VisualsFrameOnlySettings = {
-  Baganator.Config.Options.VIEW_ALPHA,
-  Baganator.Config.Options.NO_FRAME_BORDERS,
-}
+Baganator.Config.VisualsFrameOnlySettings = {} -- Filled for each skin below
 
 Baganator.Config.ItemButtonsRelayoutSettings = {
   Baganator.Config.Options.BAG_ICON_SIZE,
-  Baganator.Config.Options.EMPTY_SLOT_BACKGROUND,
+  Baganator.Config.Options.CURRENT_SKIN,
   Baganator.Config.Options.BAG_VIEW_WIDTH,
   Baganator.Config.Options.BANK_VIEW_WIDTH,
   Baganator.Config.Options.GUILD_VIEW_WIDTH,
@@ -165,13 +206,60 @@ Baganator.Config.ItemButtonsRelayoutSettings = {
   Baganator.Config.Options.ICON_TEXT_FONT_SIZE,
   Baganator.Config.Options.BAG_EMPTY_SPACE_AT_TOP,
   Baganator.Config.Options.ICON_GREY_JUNK,
-  Baganator.Config.Options.REDUCE_SPACING,
+  Baganator.Config.Options.ICON_MARK_UNUSABLE,
+  Baganator.Config.Options.ICON_CONTEXT_FADING,
+  Baganator.Config.Options.NEW_ITEMS_FLASHING,
+  Baganator.Config.Options.LAYOUT,
+  Baganator.Config.Options.ITEM_BORDERS,
+  Baganator.Config.Options.SHOW_SEARCH_BOX,
+  Baganator.Config.Options.SORT_START_AT_BOTTOM,
   Baganator.Config.Options.JUNK_PLUGIN,
   Baganator.Config.Options.ICON_TOP_LEFT_CORNER_ARRAY,
   Baganator.Config.Options.ICON_TOP_RIGHT_CORNER_ARRAY,
   Baganator.Config.Options.ICON_BOTTOM_LEFT_CORNER_ARRAY,
   Baganator.Config.Options.ICON_BOTTOM_RIGHT_CORNER_ARRAY,
+  Baganator.Config.Options.BAG_VIEW_TYPE,
+  Baganator.Config.Options.BANK_VIEW_TYPE,
+  Baganator.Config.Options.CATEGORY_SORT_METHOD,
+  Baganator.Config.Options.CUSTOM_CATEGORIES,
+  Baganator.Config.Options.CATEGORY_MODIFICATIONS,
+  Baganator.Config.Options.CATEGORY_SECTIONS,
+  Baganator.Config.Options.CATEGORY_DISPLAY_ORDER,
+  Baganator.Config.Options.CATEGORY_HIDDEN,
+  Baganator.Config.Options.CATEGORY_SECTION_TOGGLED,
+  Baganator.Config.Options.CATEGORY_HORIZONTAL_SPACING,
+  Baganator.Config.Options.CATEGORY_ITEM_GROUPING,
+  Baganator.Config.Options.CATEGORY_GROUP_EMPTY_SLOTS,
 }
+
+-- SKINS
+-- Every skin has the same four settings, for example skins.clean.square_icons and
+-- Baganator.Config.Options.CLEAN_SQUARE_ICONS
+
+-- In the order of the options screen
+Baganator.Config.SkinKeys = {"clean", "blizzard", "dark", "black", "class", "dragon", "tavern", "parchment", "stone", "rounded"}
+
+Baganator.Config.SkinItemButtonSettings = {}
+
+do
+  local transparency = {clean = 0.05, dark = 0.3, black = 0.08, class = 0.08, rounded = 0.25}
+  local notSquare = {clean = true, blizzard = true, dark = true}
+
+  for _, key in ipairs(Baganator.Config.SkinKeys) do
+    local function Add(name, default)
+      local option = "skins." .. key .. "." .. name
+      Baganator.Config.Options[key:upper() .. "_" .. name:upper()] = option
+      Baganator.Config.Defaults[option] = default
+      return option
+    end
+    table.insert(Baganator.Config.VisualsFrameOnlySettings, Add("view_transparency", transparency[key] or 0))
+    table.insert(Baganator.Config.VisualsFrameOnlySettings, Add("no_frame_borders", false))
+    table.insert(Baganator.Config.SkinItemButtonSettings, Add("empty_slot_background", false))
+    table.insert(Baganator.Config.SkinItemButtonSettings, Add("square_icons", not notSquare[key]))
+  end
+
+  tAppendAll(Baganator.Config.ItemButtonsRelayoutSettings, Baganator.Config.SkinItemButtonSettings)
+end
 
 function Baganator.Config.IsValidOption(name)
   for _, option in pairs(Baganator.Config.Options) do
@@ -214,6 +302,26 @@ function Baganator.Config.Set(name, value)
   end
 end
 
+-- Set multiple settings at once and after all are set fire the setting changed
+-- events
+function Baganator.Config.MultiSet(nameValueMap)
+  local changed = {}
+  for name, value in pairs(nameValueMap) do
+    if not Baganator.Config.IsValidOption(name) or Baganator.Config.IsCharacterSpecific[name] then
+      error("Invalid option '" .. name .. "'")
+    end
+    if BAGANATOR_CONFIG[name] ~= value then
+      BAGANATOR_CONFIG[name] = value
+      table.insert(changed, name)
+    end
+  end
+
+  for _, name in ipairs(changed) do
+    Baganator.CallbackRegistry:TriggerEvent("SettingChangedEarly", name)
+    Baganator.CallbackRegistry:TriggerEvent("SettingChanged", name)
+  end
+end
+
 function Baganator.Config.ResetOne(name)
   local newValue = Baganator.Config.Defaults[name]
   if type(newValue) == "table" then
@@ -228,7 +336,35 @@ function Baganator.Config.Reset()
     if Baganator.Config.IsCharacterSpecific[option] then
       BAGANATOR_CONFIG[option] = {}
     else
+      BAGANATOR_CONFIG[option] = type(value) == "table" and CopyTable(value) or value
+    end
+  end
+end
+
+-- The look settings of before the skins belong to the Blizzard skin now. The old
+-- values stay in the saved settings, so an older version still finds them.
+local function ImportOldLook()
+  local function Import(option, value)
+    if value ~= nil and BAGANATOR_CONFIG[option] == nil then
       BAGANATOR_CONFIG[option] = value
+    end
+  end
+  local alpha = BAGANATOR_CONFIG["view_alpha"]
+  Import(Baganator.Config.Options.BLIZZARD_VIEW_TRANSPARENCY, alpha and math.floor((1 - alpha) * 100 + 0.5) / 100)
+  Import(Baganator.Config.Options.BLIZZARD_NO_FRAME_BORDERS, BAGANATOR_CONFIG["no_frame_borders"])
+  Import(Baganator.Config.Options.BLIZZARD_EMPTY_SLOT_BACKGROUND, BAGANATOR_CONFIG["empty_slot_background"])
+end
+
+-- Once for every account that had an earlier version: the Clean skin, the Compact
+-- layout and the Soft item borders (L, 2026-12-17). Can be changed afterwards.
+local function ApplyNewLook()
+  if BAGANATOR_CONFIG[Baganator.Config.Options.LOOK_APPLIED] == nil then
+    for _, option in ipairs({
+      Baganator.Config.Options.CURRENT_SKIN,
+      Baganator.Config.Options.LAYOUT,
+      Baganator.Config.Options.ITEM_BORDERS,
+    }) do
+      BAGANATOR_CONFIG[option] = Baganator.Config.Defaults[option]
     end
   end
 end
@@ -237,12 +373,14 @@ function Baganator.Config.InitializeData()
   if BAGANATOR_CONFIG == nil then
     Baganator.Config.Reset()
   else
+    ImportOldLook()
+    ApplyNewLook()
     for option, value in pairs(Baganator.Config.Defaults) do
       if BAGANATOR_CONFIG[option] == nil then
         if Baganator.Config.IsCharacterSpecific[option] then
           BAGANATOR_CONFIG[option] = {}
         else
-          BAGANATOR_CONFIG[option] = value
+          BAGANATOR_CONFIG[option] = type(value) == "table" and CopyTable(value) or value
         end
       end
     end

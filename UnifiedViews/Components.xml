@@ -75,11 +75,12 @@
 
   <Button name="BaganatorCustomiseButtonTemplate" virtual="true" inherits="BaganatorTooltipIconButtonTemplate">
     <KeyValues>
+      <KeyValue key="skinIcon" value="cog" type="string"/>
       <KeyValue key="tooltipHeader" value="BAGANATOR_L_CUSTOMISE_BAGANATOR" type="global"/>
     </KeyValues>
     <Layers>
       <Layer level="ARTWORK">
-        <Texture file="Interface\WorldMap\Gear_64">
+        <Texture parentArray="DefaultIcons" file="Interface\WorldMap\Gear_64">
           <TexCoords left="0.5" top="0" right="0" bottom="0.5"/>
           <Size x="19" y="19"/>
           <Anchors>
@@ -97,11 +98,12 @@
 
   <Button name="BaganatorToggleBagSlotsButtonTemplate" virtual="true" inherits="BaganatorTooltipIconButtonTemplate">
     <KeyValues>
+      <KeyValue key="skinIcon" value="bags" type="string"/>
       <KeyValue key="tooltipHeader" value="BAGANATOR_L_BAG_SLOTS" type="global"/>
     </KeyValues>
     <Layers>
       <Layer level="ARTWORK">
-        <Texture atlas="Banker">
+        <Texture parentArray="DefaultIcons" atlas="Banker">
           <Size x="17" y="17"/>
           <Anchors>
             <Anchor point="CENTER"/>
@@ -113,6 +115,7 @@
 
   <Button name="BaganatorSortButtonTemplate" virtual="true" inherits="BaganatorTooltipIconButtonTemplate">
     <KeyValues>
+      <KeyValue key="skinIcon" value="sorting" type="string"/>
       <KeyValue key="tooltipHeader" value="BAGANATOR_L_SORT" type="global"/>
     </KeyValues>
     <Scripts>
@@ -131,7 +134,7 @@
     </Scripts>
     <Layers>
       <Layer level="ARTWORK">
-        <Texture parentKey="icon" atlas="bags-button-autosort-up">
+        <Texture parentArray="DefaultIcons" parentKey="icon" atlas="bags-button-autosort-up">
           <Size x="17" y="17"/>
           <Anchors>
             <Anchor point="CENTER"/>
@@ -143,6 +146,7 @@
 
   <Button name="BaganatorTransferButtonTemplate" virtual="true" inherits="BaganatorTooltipIconButtonTemplate">
     <KeyValues>
+      <KeyValue key="skinIcon" value="transfer" type="string"/>
       <KeyValue key="tooltipHeader" value="BAGANATOR_L_TRANSFER" type="global"/>
     </KeyValues>
     <Scripts>
@@ -158,7 +162,7 @@
     </Scripts>
     <Layers>
       <Layer level="ARTWORK">
-        <Texture parentKey="icon" atlas="orderhalltalents-choice-arrow-large">
+        <Texture parentArray="DefaultIcons" parentKey="icon" atlas="orderhalltalents-choice-arrow-large">
           <Size x="17" y="13"/>
           <Anchors>
             <Anchor point="CENTER"/>
@@ -197,11 +201,12 @@
 
   <Button name="BaganatorAllCharactersButtonTemplate" inherits="BaganatorTooltipIconButtonTemplate" virtual="true">
     <KeyValues>
+      <KeyValue key="skinIcon" value="all_characters" type="string"/>
       <KeyValue key="tooltipHeader" value="BAGANATOR_L_ALL_CHARACTERS" type="global"/>
     </KeyValues>
     <Layers>
       <Layer level="ARTWORK">
-        <Texture atlas="socialqueuing-icon-group">
+        <Texture parentArray="DefaultIcons" atlas="socialqueuing-icon-group">
           <Size x="17" y="17"/>
           <Anchors>
             <Anchor point="CENTER"/>
@@ -213,11 +218,12 @@
 
   <Button name="BaganatorBankButtonTemplate" inherits="BaganatorTooltipIconButtonTemplate" virtual="true">
     <KeyValues>
+      <KeyValue key="skinIcon" value="chest" type="string"/>
       <KeyValue key="tooltipHeader" value="BAGANATOR_L_BANK" type="global"/>
     </KeyValues>
     <Layers>
       <Layer level="ARTWORK">
-        <Texture parentKey="icon" atlas="VignetteLoot">
+        <Texture parentArray="DefaultIcons" parentKey="icon" atlas="VignetteLoot">
           <Size x="17" y="17"/>
           <Anchors>
             <Anchor point="CENTER"/>
@@ -236,18 +242,43 @@
 
   <Button name="BaganatorGuildBankButtonTemplate" inherits="BaganatorTooltipIconButtonTemplate" virtual="true">
     <KeyValues>
+      <KeyValue key="skinIcon" value="guild" type="string"/>
       <KeyValue key="tooltipHeader" value="BAGANATOR_L_GUILD_BANK" type="global"/>
     </KeyValues>
     <Layers>
       <Layer level="ARTWORK">
-        <Texture atlas="communities-guildbanner-background">
+        <Texture parentArray="DefaultIcons" atlas="communities-guildbanner-background">
           <Size x="12" y="12"/>
           <Anchors>
             <Anchor point="CENTER"/>
           </Anchors>
         </Texture>
-        <Texture atlas="communities-guildbanner-border">
+        <Texture parentArray="DefaultIcons" atlas="communities-guildbanner-border">
           <Size x="12" y="12"/>
+          <Anchors>
+            <Anchor point="CENTER"/>
+          </Anchors>
+        </Texture>
+      </Layer>
+    </Layers>
+  </Button>
+
+  <Button name="BaganatorSavedSearchesButtonTemplate" inherits="BaganatorTooltipIconButtonTemplate" virtual="true">
+    <KeyValues>
+      <KeyValue key="tooltipHeader" value="BAGANATOR_L_SAVED_SEARCHES" type="global"/>
+    </KeyValues>
+    <Scripts>
+      <OnClick>
+        Baganator.UnifiedViews.ToggleSavedSearchesMenu(self, self:GetParent().SearchBox)
+      </OnClick>
+      <OnHide>
+        Baganator.UnifiedViews.HideSavedSearchesMenu()
+      </OnHide>
+    </Scripts>
+    <Layers>
+      <Layer level="ARTWORK">
+        <Texture parentKey="Icon" file="Interface\AddOns\Baganator\Assets\SavedSearches">
+          <Size x="14" y="14"/>
           <Anchors>
             <Anchor point="CENTER"/>
           </Anchors>
@@ -258,12 +289,13 @@
 
   <Button name="BaganatorMegaSearchButtonTemplate" inherits="BaganatorTooltipIconButtonTemplate" virtual="true" motionScriptsWhileDisabled="true">
     <KeyValues>
+      <KeyValue key="skinIcon" value="search" type="string"/>
       <KeyValue key="tooltipHeader" value="BAGANATOR_L_SEARCH_EVERYWHERE" type="global"/>
       <KeyValue key="tooltipText" value="BAGANATOR_L_SEARCH_EVERYWHERE_TOOLTIP_TEXT_2" type="global"/>
     </KeyValues>
     <Layers>
       <Layer level="ARTWORK">
-        <Texture atlas="worldquest-icon-dungeon">
+        <Texture parentArray="DefaultIcons" atlas="worldquest-icon-dungeon">
           <Size x="17" y="17"/>
           <Anchors>
             <Anchor point="CENTER"/>

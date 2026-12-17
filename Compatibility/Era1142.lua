@@ -134,6 +134,8 @@ Fill(C_Container, "GetContainerNumFreeSlots", GetContainerNumFreeSlots)
 Fill(C_Container, "GetContainerItemLink", GetContainerItemLink)
 Fill(C_Container, "GetContainerItemID", GetContainerItemID)
 Fill(C_Container, "GetContainerItemCooldown", GetContainerItemCooldown)
+-- Not found in the 1.14.2 client's UI files. Without it durability is unknown
+Fill(C_Container, "GetContainerItemDurability", _G.GetContainerItemDurability or function() end)
 Fill(C_Container, "ContainerIDToInventoryID", ContainerIDToInventoryID)
 Fill(C_Container, "PickupContainerItem", PickupContainerItem)
 Fill(C_Container, "UseContainerItem", UseContainerItem)

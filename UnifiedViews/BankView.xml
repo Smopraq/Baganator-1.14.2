@@ -55,6 +55,7 @@
           <Anchor point="TOPLEFT" x="13" y="-50"/>
         </Anchors>
       </Frame>
+      <Frame parentKey="CategoryContainer" mixin="BaganatorCategoryViewsContainerMixin"/>
       <Frame parentKey="BankCached" inherits="BaganatorCachedBagLayoutTemplate">
         <Anchors>
           <Anchor point="TOPLEFT" x="13" y="-50"/>
@@ -64,6 +65,7 @@
       <EditBox parentKey="SearchBox" inherits="SearchBoxTemplate" autoFocus="false" frameLevel="700">
         <Size x="300" y="22"/>
       </EditBox>
+      <Button parentKey="SavedSearchesButton" inherits="BaganatorSavedSearchesButtonTemplate"/>
 
       <Button parentKey="DepositIntoReagentsBankButton" inherits="UIPanelDynamicResizeButtonTemplate" text="BAGANATOR_L_DEPOSIT_REAGENTS">
         <Scripts>

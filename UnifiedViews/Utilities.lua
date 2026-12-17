@@ -6,8 +6,14 @@ local classicBorderFrames = {
 }
 
 function Baganator.Utilities.ApplyVisuals(frame)
-  local alpha = Baganator.Config.Get(Baganator.Config.Options.VIEW_ALPHA)
-  local noFrameBorders = Baganator.Config.Get(Baganator.Config.Options.NO_FRAME_BORDERS)
+  if Baganator.Skins.IsActive() then
+    Baganator.Skins.ApplyWindow(frame)
+    return
+  end
+  Baganator.Skins.RemoveWindow(frame)
+
+  local alpha = 1 - Baganator.Config.Get(Baganator.Config.Options.BLIZZARD_VIEW_TRANSPARENCY)
+  local noFrameBorders = Baganator.Config.Get(Baganator.Config.Options.BLIZZARD_NO_FRAME_BORDERS)
 
   frame.Bg:SetAlpha(alpha)
   frame.TopTileStreaks:SetAlpha(alpha)

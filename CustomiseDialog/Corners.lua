@@ -8,7 +8,7 @@ local function SetDataProvider(c)
   c.ScrollBox:SetDataProvider(CreateDataProvider(filtered))
 end
 
-local function GetDraggable(callback, movedCallback)
+function Baganator.CustomiseDialog.GetDraggable(callback, movedCallback)
   local frame = CreateFrame("Frame", nil, UIParent)
   frame:SetSize(80, 20)
   frame.background = frame:CreateTexture(nil, "OVERLAY", nil)
@@ -109,6 +109,8 @@ local function GetMouseover(c)
   end
 end
 
+Baganator.CustomiseDialog.GetMouseover = GetMouseover
+
 function Baganator.CustomiseDialog.GetCornersEditor(parent)
   local container = CreateFrame("Frame", nil, parent)
   container:SetSize(480, 210)
@@ -121,7 +123,7 @@ function Baganator.CustomiseDialog.GetCornersEditor(parent)
   highlight:SetAtlas("128-RedButton-Highlight")
   highlight:Hide()
   local draggable
-  draggable = GetDraggable(function()
+  draggable = Baganator.CustomiseDialog.GetDraggable(function()
     for _, c in ipairs(corners) do
       if c:IsMouseOver() then
         local f, isTop = GetMouseover(c)

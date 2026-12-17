@@ -48,6 +48,22 @@ function Baganator.CustomiseDialog.ColorTexture(parent, layer, color, alpha)
 end
 local ColorTexture = Baganator.CustomiseDialog.ColorTexture
 
+-- Flat text box
+function Baganator.CustomiseDialog.CreateEditBox(parent)
+  local editBox = CreateFrame("EditBox", nil, parent)
+  editBox:SetAutoFocus(false)
+  editBox:SetHeight(22)
+  editBox:SetFontObject(GameFontHighlight)
+  editBox:SetTextInsets(6, 6, 0, 0)
+  ColorTexture(editBox, "BACKGROUND", Style.line):SetAllPoints()
+  local fill = ColorTexture(editBox, "BORDER", Style.background)
+  fill:SetPoint("TOPLEFT", 1, -1)
+  fill:SetPoint("BOTTOMRIGHT", -1, 1)
+  editBox:SetScript("OnEscapePressed", function() editBox:ClearFocus() end)
+  editBox:SetScript("OnEnterPressed", function() editBox:ClearFocus() end)
+  return editBox
+end
+
 -- Settings of an option go to Syndicator's settings when the option says so
 -- (Tooltips tab), otherwise to Baganator's.
 local function GetConfig(self)

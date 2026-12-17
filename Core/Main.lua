@@ -29,8 +29,10 @@ Baganator.Utilities.OnAddonLoaded("Baganator", function()
   end
 
   Baganator.Config.InitializeData()
+  Baganator.CategoryViews.SetupData()
   Baganator.SlashCmd.Initialize()
 
+  Baganator.CategoryViews.Initialize()
   Baganator.UnifiedViews.Initialize()
 
   Baganator.CustomiseDialog.Initialize()

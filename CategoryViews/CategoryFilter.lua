@@ -1,0 +1,150 @@
+BaganatorCategoryViewsCategoryFilterMixin = {}
+
+function BaganatorCategoryViewsCategoryFilterMixin:OnLoad()
+  self:ResetCaches()
+end
+
+function BaganatorCategoryViewsCategoryFilterMixin:ResetCaches()
+  self.searchCache = {}
+end
+
+function BaganatorCategoryViewsCategoryFilterMixin:Cancel()
+  self:SetScript("OnUpdate", nil)
+end
+
+function BaganatorCategoryViewsCategoryFilterMixin:OnHide()
+  self:Cancel()
+end
+
+function BaganatorCategoryViewsCategoryFilterMixin:ApplySearches(composed, everything, callback)
+  self.start = debugprofilestop()
+
+  self.waitingSince = GetTime()
+
+  self.searches = composed.prioritisedSearches
+  self.searchIndex = 0
+  self.callback = callback
+
+  self.results = {}
+  local indexMap = {}
+  self.searchPending = nil
+  for index, entry in ipairs(composed.details) do
+    if entry.search then
+      self.results[entry.search] = entry.results
+      indexMap[entry.search] = index
+    end
+  end
+
+  self.pending = {}
+
+  self.cacheReject = {}
+
+  for _, item in ipairs(everything) do
+    if not self.pending[item.key] then
+      self.pending[item.key] = {}
+    end
+    table.insert(self.pending[item.key], item)
+  end
+
+  local superAttachedItems = {}
+  for _, search in ipairs(self.searches) do
+    local details = composed.details[indexMap[search]]
+    local items = details.attachedItems
+    local search = details.search
+    if items then
+      for key, hit in pairs(items) do
+        if hit and not superAttachedItems[key] and not superAttachedItems[hit] then
+          superAttachedItems[key] = search
+        end
+      end
+    end
+  end
+
+  for key, pendingForKey in pairs(self.pending) do
+    local attachmentKey = Baganator.CategoryViews.Utilities.GetAddedItemData(pendingForKey[1].itemID, pendingForKey[1].itemLink)
+    local match = superAttachedItems[key] or superAttachedItems[attachmentKey]
+    if match then
+      for _, i in ipairs(self.pending[key]) do
+        rawset(i, "addedDirectly", true)
+        table.insert(self.results[match], i)
+      end
+      self.pending[key] = nil
+    end
+  end
+
+  for key, items in pairs(self.pending) do
+    local search = self.searchCache[key]
+    if search then
+      tAppendAll(self.results[search], items)
+      self.pending[key] = nil
+    end
+  end
+
+  self:DoSearch()
+end
+
+function BaganatorCategoryViewsCategoryFilterMixin:DoSearch()
+  if not self.searchPending then
+    self.searchIndex = self.searchIndex + 1
+
+    if self.searchIndex > #self.searches then
+      self:SetScript("OnUpdate", nil)
+      if Baganator.Config.Get(Baganator.Config.Options.DEBUG_TIMERS) then
+        print("search took", debugprofilestop() - self.start)
+      end
+      self.callback()
+      return
+    end
+
+    self.searchPending = {}
+    for key in pairs(self.pending) do
+      self.searchPending[key] = true
+    end
+  end
+
+  if Baganator.CategoryViews.Utilities.CheckTimeout() then
+    self:SetScript("OnUpdate", function()
+      Baganator.CategoryViews.Utilities.ReportEntry()
+      self:DoSearch()
+    end)
+    return
+  end
+
+  local search = self.searches[self.searchIndex]
+
+  local results = self.results[search]
+
+  local checkItem = Syndicator.Search.CheckItem
+  for key in pairs(self.searchPending) do
+    -- An empty search takes every item left, also those without any item data
+    local match = search == "" or checkItem(self.pending[key][1], search)
+    if match == nil and Baganator.CategoryViews.Utilities.ShouldStopWaiting(self.pending[key][1].itemID, self.waitingSince) then
+      match = false
+    end
+    if match ~= nil then
+      self.searchPending[key] = nil
+      if search ~= "" and self.pending[key][1].fullMatchInfo[search] == nil then
+        self.cacheReject[key] = true
+      end
+      if match then
+        if not self.cacheReject[key] then
+          self.searchCache[key] = search
+        end
+        for _, i in ipairs(self.pending[key]) do
+          table.insert(results, i)
+        end
+        self.pending[key] = nil
+      end
+    end
+  end
+
+  if next(self.searchPending) == nil then
+    self.searchPending = nil
+    self:DoSearch()
+  else
+    self:SetScript("OnUpdate", function()
+      Baganator.CategoryViews.Utilities.ReportEntry()
+      self:DoSearch()
+    end)
+  end
+end

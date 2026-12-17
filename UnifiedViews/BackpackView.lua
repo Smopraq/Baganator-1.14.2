@@ -37,6 +37,17 @@ function BaganatorBackpackViewMixin:OnLoad()
   -- 6 is bags + reagent bag (retail) or bags + keyring (wrath)
   PreallocateItemButtons(self.liveItemButtonPool, Syndicator.Constants.MaxBagSize * 6)
 
+  self.CategoryContainer:Setup(
+    "bags", Syndicator.Constants.AllBagIndexes, -1, Baganator.Config.Options.BAG_VIEW_WIDTH, self.liveItemButtonPool,
+    function() return self:IsTransferActive() end,
+    function(getMatches) self:Transfer(true, getMatches) end,
+    function() self:UpdateForCharacter(self.lastCharacter, self.isLive) end
+  )
+
+  for _, button in ipairs({self.CustomiseButton, self.SortButton, self.TransferButton, self.ToggleBankButton, self.ToggleGuildBankButton, self.ToggleAllCharacters, self.ToggleBagSlotsButton, self.SavedSearchesButton, self.GlobalSearchButton}) do
+    Baganator.Skins.AddButton(button)
+  end
+
   Baganator.Utilities.AddBagSortManager(self) -- self.sortManager
   Baganator.Utilities.AddBagTransferManager(self) -- self.transferManager
 
@@ -60,7 +71,7 @@ function BaganatorBackpackViewMixin:OnLoad()
     Baganator.CallbackRegistry:TriggerEvent("SearchTextChanged", "")
   end)
 
-  Syndicator.CallbackRegistry:RegisterCallback("BagCacheUpdate",  function(_, character, updatedBags)
+  Baganator.CallbackRegistry:RegisterCallback("BagCacheAfterNewItemsUpdate",  function(_, character, updatedBags)
     self:SetLiveCharacter(character)
     if self:IsVisible() then
       self:UpdateForCharacter(character, true, updatedBags)
@@ -79,6 +90,7 @@ function BaganatorBackpackViewMixin:OnLoad()
     for _, layout in ipairs(self.Layouts) do
       layout:RequestContentRefresh()
     end
+    self.CategoryContainer:RequestContentRefresh()
     if self:IsVisible() and self.lastCharacter ~= nil then
       self:UpdateForCharacter(self.lastCharacter, self.isLive)
     end
@@ -96,6 +108,7 @@ function BaganatorBackpackViewMixin:OnLoad()
       for _, layout in ipairs(self.Layouts) do
         layout:InformSettingChanged(settingName)
       end
+      self.CategoryContainer:InformSettingChanged(settingName)
       if self:IsVisible() then
         self:UpdateForCharacter(self.lastCharacter, self.isLive)
       end
@@ -198,6 +211,10 @@ function BaganatorBackpackViewMixin:OnLoad()
 
   addonTable.BagTransferActivationCallback = function()
     self:UpdateTransferButton()
+    -- Stacks shown as one need separating when transfers are possible
+    if self:IsVisible() and self.lastCharacter and self:IsCategoryView() and self.isLive and self:IsTransferActive() ~= (self.CategoryContainer.splitStacksDueToTransfer == true) then
+      self:UpdateForCharacter(self.lastCharacter, self.isLive)
+    end
   end
 
   if Baganator.Constants.IsEra or not Baganator.Config.Get(Baganator.Config.Options.SHOW_GUILD_BANK_BUTTON) then
@@ -213,6 +230,9 @@ function BaganatorBackpackViewMixin:OnLoad()
 end
 
 function BaganatorBackpackViewMixin:OnShow()
+  if self:IsCategoryView() and Baganator.NewItems:ClearNewItemsForTimeout() then
+    self.CategoryContainer:RequestRecentsRefresh()
+  end
   if Baganator.Config.Get(Baganator.Config.Options.AUTO_SORT_ON_OPEN) then
     C_Timer.After(0, function()
       self:CombineStacksAndSort()
@@ -250,6 +270,11 @@ function BaganatorBackpackViewMixin:ApplySearch(text)
   self.GlobalSearchButton:SetEnabled(text ~= "")
 
   if not self:IsVisible() then
+    return
+  end
+
+  if self.CategoryContainer:IsShown() then
+    self.CategoryContainer:ApplySearch(text)
     return
   end
 
@@ -363,8 +388,9 @@ function BaganatorBackpackViewMixin:UpdateBagSlots()
     for index, bb in ipairs(self.cachedBagSlots) do
       local details = CopyTable(containerInfo.bags[index] or {})
       details.itemCount = Baganator.Utilities.CountEmptySlots(Syndicator.API.GetCharacter(self.lastCharacter).bags[index + 1])
+      bb:UpdateTextures()
       bb:SetItemDetails(details)
-      if not details.iconTexture and not Baganator.Config.Get(Baganator.Config.Options.EMPTY_SLOT_BACKGROUND) then
+      if not details.iconTexture and not Baganator.Skins.ShouldHideSlots() then
         local _, texture = GetInventorySlotInfo("Bag1")
         SetItemButtonTexture(bb, texture)
       end
@@ -528,6 +554,7 @@ function BaganatorBackpackViewMixin:HideExtraTabs()
 end
 
 function BaganatorBackpackViewMixin:NotifyBagUpdate(updatedBags)
+  self.CategoryContainer:MarkBagsPending(updatedBags)
   self.BagLive:MarkBagsPending("bags", updatedBags)
   for _, bagGroup in ipairs(self.CollapsingBags) do
     bagGroup.live:MarkBagsPending("bags", updatedBags)
@@ -542,16 +569,53 @@ function BaganatorBackpackViewMixin:NotifyBagUpdate(updatedBags)
   end
 end
 
+function BaganatorBackpackViewMixin:IsCategoryView()
+  return Baganator.Config.Get(Baganator.Config.Options.BAG_VIEW_TYPE) == "category"
+end
+
+-- Show items by category in place of the normal item grid
+function BaganatorBackpackViewMixin:ShowCategories(character, isLive)
+  if self.BagLive:IsShown() or self.BagCached:IsShown() or not self.CategoryContainer:IsShown() then
+    self.BagLive:Hide()
+    self.BagLive:Deallocate() -- The item buttons are shared with the category view
+    self.BagCached:Hide()
+    for _, layouts in ipairs(self.CollapsingBags) do
+      layouts.live:Hide()
+      layouts.live:Deallocate()
+      layouts.cached:Hide()
+      layouts.divider:Hide()
+      layouts.button:Hide()
+    end
+  end
+
+  self.CategoryContainer:ShowCharacter(character, isLive, function()
+    self:ApplySearch(self.SearchBox:GetText())
+    self:FinishLayout(character, self.CategoryContainer, {})
+    self.categoryLayoutDone = true
+  end)
+  -- Still waiting for item data, so there are no sizes to use yet
+  if not self.categoryLayoutDone then
+    self.CategoryContainer:SetSize(Baganator.CategoryViews.Utilities.GetMinWidth(Baganator.Config.Get(Baganator.Config.Options.BAG_VIEW_WIDTH)), 200)
+    self:FinishLayout(character, self.CategoryContainer, {})
+  end
+end
+
 function BaganatorBackpackViewMixin:UpdateForCharacter(character, isLive, updatedBags)
   updatedBags = updatedBags or {bags = {}, bank = {}}
   Baganator.Utilities.ApplyVisuals(self)
   self:SetupTabs()
   self:SelectTab(character)
-  self:AllocateBags(character)
+  if not self:IsCategoryView() then
+    self:AllocateBags(character)
+  end
 
   local oldLast = self.lastCharacter
   self.lastCharacter = character
   self.isLive = isLive
+
+  if isLive then
+    Baganator.NewItems:ImportNewItems(self:IsCategoryView())
+  end
 
   self:UpdateBagSlots()
 
@@ -569,6 +633,14 @@ function BaganatorBackpackViewMixin:UpdateForCharacter(character, isLive, update
 
   self.SortButton:SetShown(Baganator.Utilities.ShouldShowSortButton() and isLive)
   self:UpdateTransferButton()
+
+  if self:IsCategoryView() then
+    self:NotifyBagUpdate(updatedBags)
+    self:ShowCategories(character, isLive)
+    return
+  end
+  self.CategoryContainer:Deactivate()
+  self.categoryLayoutDone = false
 
   local showReagents = Baganator.Config.Get(Baganator.Config.Options.SHOW_REAGENTS)
 
@@ -608,8 +680,13 @@ function BaganatorBackpackViewMixin:UpdateForCharacter(character, isLive, update
 
   self:ApplySearch(searchText)
 
+  self:FinishLayout(character, activeBag, activeBagCollapsibles)
+end
+
+-- Size the window and place everything around the items
+function BaganatorBackpackViewMixin:FinishLayout(character, activeBag, activeBagCollapsibles)
   local sideSpacing, topSpacing = 13, 14
-  if Baganator.Config.Get(Baganator.Config.Options.REDUCE_SPACING) then
+  if Baganator.UnifiedViews.IsCompact() then
     sideSpacing = 8
     topSpacing = 7
   end
@@ -621,16 +698,25 @@ function BaganatorBackpackViewMixin:UpdateForCharacter(character, isLive, update
 
   self.Tabs[1]:SetPoint("LEFT", activeBag, "LEFT")
 
-  activeBag:SetPoint("TOPRIGHT", -sideSpacing, - (height - bagHeight)/2 - 50)
+  local showSearch = Baganator.Config.Get(Baganator.Config.Options.SHOW_SEARCH_BOX)
+  local searchSpacing = showSearch and 25 or 0
+
+  activeBag:SetPoint("TOPRIGHT", -sideSpacing, - (height - bagHeight)/2 - 25 - searchSpacing)
 
   self.SearchBox:ClearAllPoints()
-  self.SearchBox:SetPoint("RIGHT", -sideSpacing - 36, 0)
+  self.SearchBox:SetPoint("RIGHT", -sideSpacing - 71, 0)
   self.SearchBox:SetPoint("BOTTOMLEFT", activeBag, "TOPLEFT", 5, 3)
+  self.SavedSearchesButton:ClearAllPoints()
+  self.SavedSearchesButton:SetPoint("LEFT", self.SearchBox, "RIGHT", 3, 0)
   self.GlobalSearchButton:ClearAllPoints()
-  self.GlobalSearchButton:SetPoint("LEFT", self.SearchBox, "RIGHT", 3, 0)
+  self.GlobalSearchButton:SetPoint("LEFT", self.SavedSearchesButton, "RIGHT", 3, 0)
+  self.SearchBox:SetShown(showSearch)
+  self.SavedSearchesButton:SetShown(showSearch)
+  self.GlobalSearchButton:SetShown(showSearch)
   self.TopButtons[1]:ClearAllPoints()
-  self.TopButtons[1]:SetPoint("TOP", self)
-  self.TopButtons[1]:SetPoint("LEFT", activeBag, -sideSpacing + 2, 0)
+  local isSkinned = Baganator.Skins.IsActive() -- Those borders are inside the window
+  self.TopButtons[1]:SetPoint("TOP", self, 0, isSkinned and -1 or 0)
+  self.TopButtons[1]:SetPoint("LEFT", activeBag, -sideSpacing + 2 + (isSkinned and 1.5 or 0), 0)
 
   -- Used to change the alignment of the title based on the current layout
   local titleOffset = Baganator.Constants.IsClassic and 60 or 0
@@ -638,7 +724,7 @@ function BaganatorBackpackViewMixin:UpdateForCharacter(character, isLive, update
 
   self:SetSize(
     activeBag:GetWidth() + sideSpacing * 2 + Baganator.Constants.ButtonFrameOffset - 2,
-    height + 74
+    height + 49 + searchSpacing
   )
 
   self.AllButtons = {}
@@ -788,6 +874,10 @@ function BaganatorBackpackViewMixin:UpdateAllButtons()
 end
 
 function BaganatorBackpackViewMixin:GetMatches()
+  if self.CategoryContainer:IsShown() then
+    return self.CategoryContainer:GetSearchMatches()
+  end
+
   local matches = {}
   tAppendAll(matches, self.BagLive.SearchMonitor:GetMatches())
   for _, layouts in ipairs(self.CollapsingBags) do
@@ -796,23 +886,34 @@ function BaganatorBackpackViewMixin:GetMatches()
   return matches
 end
 
-function BaganatorBackpackViewMixin:RunAction(action)
-  action(self:GetMatches(), self.liveCharacter, function(status, modes)
+function BaganatorBackpackViewMixin:IsTransferActive()
+  for _, info in ipairs(addonTable.BagTransfers) do
+    if info.condition() then
+      return true
+    end
+  end
+  return false
+end
+
+-- getMatches: optional, function returning the items to use instead of those
+-- matching the search
+function BaganatorBackpackViewMixin:RunAction(action, getMatches)
+  action(getMatches and getMatches() or self:GetMatches(), self.liveCharacter, function(status, modes)
     self.transferManager:Apply(status, modes or {"BagCacheUpdate"}, function()
-      self:RunAction(action)
+      self:RunAction(action, getMatches)
     end, function()
     end)
   end)
 end
 
-function BaganatorBackpackViewMixin:Transfer(force)
+function BaganatorBackpackViewMixin:Transfer(force, getMatches)
   for _, transferDetails in ipairs(addonTable.BagTransfers) do
     if transferDetails.condition() then
       if not force and transferDetails.confirmOnAll and self.SearchBox:GetText() == "" then
         StaticPopup_Show(self.confirmTransferAllDialogName)
         break
       else
-        self:RunAction(transferDetails.action)
+        self:RunAction(transferDetails.action, getMatches)
         break
       end
     end
