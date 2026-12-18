@@ -1,7 +1,7 @@
 ## Interface: 11402
 ## Title: Baganator
 ## Notes: Bags, bank and item search for the 1.14.2 client (JimsProxy). Syndicator built in.
-## Version: 1.0.1
+## Version: 1.0.1 1.14.2
 ## Author: plusmouse (1.14.2 port: Smopraq)
 ## OptionalDeps: Masque
 ## SavedVariables: BAGANATOR_CONFIG, BAGANATOR_DATA, SYNDICATOR_CONFIG, SYNDICATOR_DATA, SYNDICATOR_SUMMARIES
