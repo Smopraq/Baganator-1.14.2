@@ -1,6 +1,6 @@
 # Baganator for the 1.14.2 client
 
-![The 10 skins](.github/skins.png)
+![Baganator with the Clean skin](.github/clean.png)
 
 A port of **Baganator** with **Syndicator** built in, for the World of Warcraft Classic Era **1.14.2** client. It is used with JimsProxy to play on a 1.12.1 server.
 
