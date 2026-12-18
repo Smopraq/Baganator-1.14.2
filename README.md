@@ -1,5 +1,7 @@
 # Baganator for the 1.14.2 client
 
+![The 10 skins](.github/skins.png)
+
 A port of **Baganator** with **Syndicator** built in, for the World of Warcraft Classic Era **1.14.2** client. It is used with JimsProxy to play on a 1.12.1 server.
 
 Baganator gives you combined bag and bank views, sorting and item search. Syndicator tracks items across your characters and adds item counts to tooltips. In this port both are one addon: Syndicator lives in the `Syndicator` subfolder and needs no separate install.
