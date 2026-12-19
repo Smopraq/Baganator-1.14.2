@@ -18,7 +18,7 @@ function Baganator.CustomiseDialog.GetDraggable(callback, movedCallback)
   frame.text = frame:CreateFontString(nil, nil, "GameFontNormal")
   frame.text:SetAllPoints()
   frame:EnableMouse(true)
-  frame:SetFrameStrata("HIGH")
+  frame:SetFrameStrata("DIALOG") -- Above the options window, which is in HIGH
   frame:SetScript("OnMouseDown", function()
     callback()
     frame:Hide()
@@ -102,7 +102,7 @@ local function GetWidgetDropDown(parent)
 end
 
 local function GetMouseover(c)
-  for _, f in c.ScrollBox:EnumerateFrames() do
+  for _, f in ipairs(c.ScrollBox:GetFrames()) do
     if f:IsMouseOver() then
       return f, f:IsMouseOver(0, f:GetHeight()/2)
     end
