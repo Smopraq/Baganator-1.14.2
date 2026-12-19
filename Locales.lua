@@ -20,6 +20,7 @@ local L = Locales.enUS
 L["LOOK"] = "Look"
 L["BAGS"] = "Bags"
 L["ADVANCED"] = "Advanced"
+L["HIDE_KEY_BAG"] = "Hide key bag"
 
 -- 1.14.2 port: skins and layouts
 L["SKIN_CLEAN"] = "Clean"

@@ -810,7 +810,7 @@ local function SetGlow(button, color)
     button.BaganatorGlow:SetBlendMode("ADD")
     button.BaganatorGlow:SetSize(66, 66)
     button.BaganatorGlow:SetPoint("CENTER")
-    button.BaganatorGlow:SetAlpha(0.7)
+    button.BaganatorGlow:SetAlpha(0.12)
   end
   if button.BaganatorGlow then
     button.BaganatorGlow:SetShown(color ~= nil)

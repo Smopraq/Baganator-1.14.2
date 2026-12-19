@@ -112,6 +112,9 @@ function BaganatorCheckBoxMixin:Init(details)
     self.CheckBox:SetScript("OnClick", function()
       Baganator.Config.Get(self.root)[self.option] = self.CheckBox:GetChecked()
       self:UpdateSwitch()
+      if self.event then -- Changes inside a table don't trigger SettingChanged
+        Baganator.CallbackRegistry:TriggerEvent(self.event)
+      end
     end)
   else
     self.CheckBox:SetScript("OnClick", function()

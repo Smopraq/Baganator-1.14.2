@@ -555,8 +555,9 @@ function Baganator.CategoryViews.BagLayoutMixin:Layout(allBags, bagWidth, bagTyp
         local s1 = debugprofilestop()
 
         local emptySlotsByType, emptySlotsOrder, everything = {}, {}, {}
+        local hideKeyBag = Baganator.Config.Get(Baganator.Config.Options.HIDE_SPECIAL_CONTAINER).keyring
         for index, bagID in ipairs(bagIndexes) do
-          if allBags[index] then
+          if allBags[index] and not (hideKeyBag and bagTypes[index] == "keyring") then
             local result = Prearrange(container.isLive, bagID, allBags[index], bagTypes[index], container.isGrouping)
             -- Optimisations
             local everythingIndex = #everything + 1

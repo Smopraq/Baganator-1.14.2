@@ -17,6 +17,13 @@ local WINDOW_OPTIONS = {
   },
   {
     type = "checkbox",
+    text = BAGANATOR_L_HIDE_KEY_BAG,
+    option = "keyring",
+    root = "hide_special_container",
+    event = "SpecialBagToggled",
+  },
+  {
+    type = "checkbox",
     text = BAGANATOR_L_ENABLE_BACKPACK_VIEW,
     option = "enable_backpack_view",
   },
@@ -799,7 +806,7 @@ function BaganatorCustomiseDialogMixin:SetupBags()
   PlaceRight(junk, frame, top)
   top = top + junk:GetHeight() + GAP
 
-  local windows = GenerateCard(frame, BAGANATOR_L_WINDOWS, WithOptions(WINDOW_OPTIONS, "lock_frames"))
+  local windows = GenerateCard(frame, BAGANATOR_L_WINDOWS, WithOptions(WINDOW_OPTIONS, "lock_frames", "keyring"))
   PlaceRight(windows, frame, top)
 
   local resetPositions = CreateFlatButton(windows, BAGANATOR_L_RESET_POSITIONS)

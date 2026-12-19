@@ -139,6 +139,7 @@ function BaganatorBackpackViewMixin:OnLoad()
   end)
 
   Baganator.CallbackRegistry:RegisterCallback("SpecialBagToggled", function(_, character)
+    self.CategoryContainer:RequestContentRefresh()
     if self:IsVisible() and self.lastCharacter ~= nil then
       self:UpdateForCharacter(self.lastCharacter, self.isLive)
     end
