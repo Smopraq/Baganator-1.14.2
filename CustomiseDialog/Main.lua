@@ -815,9 +815,17 @@ function BaganatorCustomiseDialogMixin:SetupBags()
     Baganator.CallbackRegistry:TriggerEvent("ResetFramePositions")
   end)
   windows:SetHeight(windows:GetHeight() + resetPositions:GetHeight() + 12)
+  top = top + windows:GetHeight() + GAP
+
+  local icons = GenerateCard(frame, BAGANATOR_L_ICONS, {{
+    type = "checkbox",
+    text = BAGANATOR_L_SHOW_ITEM_LEVEL,
+    option = Baganator.Config.Options.SHOW_ITEM_LEVEL,
+  }})
+  PlaceRight(icons, frame, top)
 
   frame:SetScript("OnShow", function()
-    RefreshCards(openWith, sorting, junk, windows)
+    RefreshCards(openWith, sorting, junk, windows, icons)
   end)
 end
 

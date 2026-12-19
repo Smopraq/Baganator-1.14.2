@@ -59,6 +59,7 @@ local RefreshContentSettings = {
   Baganator.Config.Options.ICON_BOTTOM_LEFT_CORNER_ARRAY,
   Baganator.Config.Options.ICON_BOTTOM_RIGHT_CORNER_ARRAY,
   Baganator.Config.Options.ICON_TEXT_QUALITY_COLORS,
+  Baganator.Config.Options.SHOW_ITEM_LEVEL,
   Baganator.Config.Options.ICON_GREY_JUNK,
   Baganator.Config.Options.ICON_MARK_UNUSABLE,
   Baganator.Config.Options.ICON_CONTEXT_FADING,

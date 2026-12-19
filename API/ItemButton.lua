@@ -57,21 +57,30 @@ local function textInit(itemButton)
   return text
 end
 
+-- 1.14.2 port: looks and works like the item levels of Bagnon_ItemInfo
 Baganator.API.RegisterCornerWidget(BAGANATOR_L_ITEM_LEVEL, "item_level", function(ItemLevel, details)
+  if not Baganator.Config.Get(Baganator.Config.Options.SHOW_ITEM_LEVEL) or details.quality == 0 then
+    return
+  end
   if HasItemLevel(details) and not (IsCosmeticItem and IsCosmeticItem(details.itemLink)) then
     if not details.itemLevel then
-      details.itemLevel = GetDetailedItemLevelInfo(details.itemLink)
+      details.itemLevel = GetDetailedItemLevelInfo(details.itemLink) or (select(4, GetItemInfo(details.itemLink)))
+    end
+    if not details.itemLevel then
+      return
     end
     ItemLevel:SetText(details.itemLevel)
-    if iconSettings.useQualityColors then
-      local color = qualityColors[details.quality]
-      ItemLevel:SetTextColor(color.r, color.g, color.b)
-    else
-      ItemLevel:SetTextColor(1,1,1)
-    end
+    local color = qualityColors[details.quality] or qualityColors[1]
+    ItemLevel:SetTextColor(color.r, color.g, color.b)
     return true
   end
-end, textInit)
+end, function(itemButton)
+  local text = textInit(itemButton)
+  text:SetFontObject(NumberFont_Outline_Med or NumberFontNormal)
+  text:SetShadowOffset(1, -1)
+  text:SetShadowColor(0, 0, 0, 0.5)
+  return text
+end)
 
 Baganator.API.RegisterCornerWidget(BAGANATOR_L_BOE, "boe", function(BindingText, details)
   local classID = select(6, GetItemInfoInstant(details.itemLink))

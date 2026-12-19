@@ -43,6 +43,7 @@ Baganator.Config.Options = {
 
   HIDE_BOE_ON_COMMON = "hide_boe_on_common",
   ICON_TEXT_QUALITY_COLORS = "icon_text_quality_colors",
+  SHOW_ITEM_LEVEL = "show_item_level",
   ICON_TEXT_FONT_SIZE = "icon_text_font_size",
   ICON_TOP_LEFT_CORNER_ARRAY = "icon_top_left_corner_array",
   ICON_TOP_RIGHT_CORNER_ARRAY = "icon_top_right_corner_array",
@@ -116,6 +117,7 @@ Baganator.Config.Defaults = {
   [Baganator.Config.Options.SHOW_EQUIPPED_ITEMS_IN_TOOLTIPS] = true,
   [Baganator.Config.Options.SHOW_CURRENCY_TOOLTIPS] = true,
   [Baganator.Config.Options.ICON_TEXT_QUALITY_COLORS] = false,
+  [Baganator.Config.Options.SHOW_ITEM_LEVEL] = true,
   [Baganator.Config.Options.MAIN_VIEW_POSITION] = {"RIGHT", -20, 0},
   [Baganator.Config.Options.BANK_ONLY_VIEW_POSITION] = {"LEFT", 20, 0},
   [Baganator.Config.Options.GUILD_VIEW_POSITION] = {"LEFT", 20, 0},
@@ -203,6 +205,7 @@ Baganator.Config.ItemButtonsRelayoutSettings = {
   Baganator.Config.Options.SHOW_GUILD_BANK_BUTTON,
   Baganator.Config.Options.HIDE_BOE_ON_COMMON,
   Baganator.Config.Options.ICON_TEXT_QUALITY_COLORS,
+  Baganator.Config.Options.SHOW_ITEM_LEVEL,
   Baganator.Config.Options.ICON_TEXT_FONT_SIZE,
   Baganator.Config.Options.BAG_EMPTY_SPACE_AT_TOP,
   Baganator.Config.Options.ICON_GREY_JUNK,
